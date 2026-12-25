@@ -1,0 +1,35 @@
+[project]
+name = "raugen-pdf"
+version = "0.1.0"
+description = "RauGen PDF Editing Studio desktop app"
+requires-python = ">=3.11"
+dependencies = [
+  "PySide6>=6.10",
+  "pypdf[crypto]>=5",
+  "pypdfium2>=4",
+  "pillow>=10",
+  "reportlab>=4",
+  "python-docx>=1",
+  "python-pptx>=1",
+  "openpyxl>=3",
+  "pdfplumber>=0.11",
+  "qrcode>=7",
+  "python-barcode>=0.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+pack = ["pyinstaller>=6.22"]
+
+[project.scripts]
+raugen-pdf-studio = "raugen_pdf.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["raugen_pdf*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

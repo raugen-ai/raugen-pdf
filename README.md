@@ -1,54 +1,62 @@
-# raugen-pdf
+# RauGen PDF Editing Studio
 
-Page-level PDF operations in Rust: inspect a file, extract text that is already
-present, and rearrange pages. OCR stays on the existing Python `ocrmypdf`
-pipeline; this library does not recognize scans.
+Desktop PDF studio in Qt and Python, with the same layout as the RauGen web app: menu bar, toolbar, pages panel, viewer, properties, and status bar.
 
-## Workspace
+![RauGen PDF Editing Studio with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
-- `crates/raugen-pdf` — library
-- `crates/raugen-cli` — `raugen-pdf` binary
+The screenshots in this repository are captures of the running Linux application. See the [desktop guide](docs/DESKTOP.md) for watermark, layout, export, and search views.
 
-Page numbers are 1-based. Encrypted files are refused.
+## Download and install
 
-## Library
+Packaged builds include Python and Qt. Users do not install those separately.
 
-```rust
-use raugen_pdf::Pdf;
+| System | File | How to build |
+| --- | --- | --- |
+| Windows x86_64 | `dist/release/RauGen-PDF-Studio-Windows.exe` | `packaging/build_windows_docker.sh` on Linux, or `packaging/build_windows.ps1` on Windows |
+| macOS | `dist/release/RauGen-PDF-Studio-macOS.dmg` | `packaging/build_macos.sh` on a Mac |
+| Linux x86_64 | `dist/release/RauGen-PDF-Studio-Linux` | `.venv/bin/python packaging/build.py` |
 
-let mut doc = Pdf::open("in.pdf")?;
-println!("{} pages", doc.page_count());
-doc.select(&[3, 1, 2])?;
-doc.rotate(90, Some(&[1]))?;
-doc.save("out.pdf")?;
+Open the Windows EXE or the Linux binary directly. On a Mac, open the DMG and drag **RauGen PDF Studio** to Applications.
 
-let merged = Pdf::merge([Pdf::open("a.pdf")?, Pdf::open("b.pdf")?])?;
-merged.save("merged.pdf")?;
-# Ok::<(), raugen_pdf::Error>(())
-```
+These are unsigned development builds. The Windows EXE starts under Wine with the bundled Qt ICU libraries. A native Windows launch has not been checked on this Linux host. A Mac DMG has to be built on macOS; this tree does not currently contain one. See the [packaging guide](packaging/README.md).
 
-`select` is the structural primitive. Delete and reorder are selections.
-Duplicate page numbers clone the page object. Inherited `/MediaBox`,
-`/CropBox`, `/Resources`, and `/Rotate` are copied onto each page before the
-page tree is flattened.
-
-## CLI
+## Run from source
 
 ```bash
-cargo build --release
-./target/release/raugen-pdf info in.pdf
-./target/release/raugen-pdf text in.pdf --pages 1,3-5
-./target/release/raugen-pdf merge -o merged.pdf a.pdf b.pdf
-./target/release/raugen-pdf select -o out.pdf in.pdf 3,1,2
-./target/release/raugen-pdf delete -o out.pdf in.pdf 2,4-5
-./target/release/raugen-pdf rotate -o out.pdf in.pdf 90 --pages 1
-./target/release/raugen-pdf split -o pages/ in.pdf
+cd raugen-pdf
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m raugen_pdf
 ```
 
-## Out of scope for v1
+## What it does
 
-OCR, watermarks, page numbers, compression, PDF/A, rendering to images, and
-Office conversion.
+Open PDFs and images, merge and reorder pages, rotate, delete, duplicate, insert blanks, watermark, number pages, sign, add a QR code or barcode, compare two PDFs, compress, split, and export PDF, images, GIF, text, Word, Excel, or PowerPoint.
+
+Office, HTML, and e-book conversion uses LibreOffice. OCR and PDF/A use OCRmyPDF and Tesseract. Ghostscript keeps text when compressing.
+
+![Watermark and page-number controls on the Add tab](docs/ui/add.png)
+
+## Optional system tools
+
+- LibreOffice: Word, Excel, PowerPoint, HTML, e-books
+- OCRmyPDF + Tesseract: searchable PDFs and PDF/A
+- Ghostscript: text-preserving compression
+
+## Tests
+
+```bash
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+```
+
+## Screenshots
+
+Reproduce the captures with:
+
+```bash
+.venv/bin/python docs/capture_screenshots.py
+```
 
 ## License
 

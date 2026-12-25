@@ -1,2 +1,10 @@
-/target
-**/*.rs.bk
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+.wine-build/
+packaging/windows-icu/
