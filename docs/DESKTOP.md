@@ -6,7 +6,7 @@ This guide describes the raugen-pdf workspace and the tasks you can complete in 
 
 ## Workspace
 
-From the repository root, start the studio with `make run`. It opens at [http://127.0.0.1:8771/](http://127.0.0.1:8771/).
+Start the studio from the repository root. On Windows, double-click `run.bat` or run `py -3 run.py`. On macOS, double-click `run.command` or run `python3 run.py`. On Linux, run `make run` or `python3 run.py`. It opens at [http://127.0.0.1:8771/](http://127.0.0.1:8771/).
 
 The workspace has five areas:
 

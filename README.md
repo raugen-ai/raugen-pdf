@@ -57,7 +57,27 @@ Text and CSV files convert to PDF in the editor. **Compress PDF** writes a small
 - A browser, when running the studio from source
 - No separate Python install for the published desktop packages
 
-## Run from source
+## Start the studio
+
+Install [Python 3.11 or later](https://www.python.org/downloads/), then clone the repository and start the studio. The first start creates a local environment, installs the package, and opens [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Later starts reuse that environment.
+
+Windows: double-click `run.bat`, or:
+
+```powershell
+git clone https://github.com/raugen-ai/raugen-pdf.git
+cd raugen-pdf
+py -3 run.py
+```
+
+macOS: double-click `run.command`, or:
+
+```bash
+git clone https://github.com/raugen-ai/raugen-pdf.git
+cd raugen-pdf
+python3 run.py
+```
+
+Linux:
 
 ```bash
 git clone https://github.com/raugen-ai/raugen-pdf.git
@@ -65,17 +85,16 @@ cd raugen-pdf
 make run
 ```
 
-`make run` creates `.venv` if needed, installs the package, and opens the studio at [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Use `make run ARGS=--no-browser` on a headless host, or `make run PORT=8871` for another port. `make test` runs the test suite. `make package` builds the desktop package for the current system.
+Use `--no-browser` on a headless host, or `--port 8871` for another port. `make test` runs the test suite. `make package` builds the desktop package for the current system.
 
-On Windows without Make:
+Without cloning the repository:
 
-```powershell
-git clone https://github.com/raugen-ai/raugen-pdf.git
-cd raugen-pdf
-py -3 -m venv .venv
-.venv\Scripts\pip install -e .
-.venv\Scripts\python.exe -m raugen_pdf
+```bash
+pip install git+https://github.com/raugen-ai/raugen-pdf.git
+python -m raugen_pdf
 ```
+
+On Windows, use `py -3 -m pip install git+https://github.com/raugen-ai/raugen-pdf.git` and `py -3 -m raugen_pdf`.
 
 ## Use from Python
 
