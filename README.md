@@ -64,6 +64,7 @@ Without Ghostscript, compression still writes a PDF by rendering each page as an
 
 ## Documentation
 
+- [Documentation index](docs/README.md) — all raugen-pdf documents
 - [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
 - [Screenshots](docs/ui/README.md) — sample views of the editor
 - [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
