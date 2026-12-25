@@ -11,7 +11,7 @@ The window has five areas:
 | Area | Purpose |
 | --- | --- |
 | Menu bar | File, Edit, Page, Convert, Tools, Server, View, and Help |
-| Toolbar | Open, import, blank page, undo, redo, rotate, move, duplicate, delete, zoom, and Export PDF |
+| Toolbar | Open, import, blank page, undo, redo, rotate, delete, previous or next page, zoom, and Export PDF |
 | Pages | Thumbnails for every page in the open document |
 | Viewer | The current page, or a comparison of two PDFs |
 | Properties | Page, Add, Document, Export, and Chat tabs |
@@ -43,9 +43,9 @@ Select a thumbnail to inspect that page. Hold Ctrl or Shift to select more than 
 | Select all pages | **Edit → Select all pages** |
 | Clear the selection | **Edit → Deselect** |
 | Duplicate pages | **Edit → Duplicate pages**, or **Copy** on the Page tab |
-| Delete pages | **Edit → Delete pages**, or **Delete** on the Page tab |
+| Delete pages | **Edit → Delete pages**, toolbar **Delete**, or **Delete** on the Page tab |
 | Rotate right, left, or 180° | **Page** menu, toolbar, or Page tab |
-| Move up or down | **Page → Move up** / **Move down**, or toolbar **Up** / **Down** |
+| Move up or down | **Page → Move up** / **Move down**, or drag a thumbnail |
 | Move to start or end | **Page → Move to start** / **Move to end** |
 | Reverse order | **Page → Reverse order** |
 | Insert a blank page | **Page → Insert blank page**, toolbar **Blank**, or **B** |
@@ -53,7 +53,7 @@ Select a thumbnail to inspect that page. Hold Ctrl or Shift to select more than 
 
 **Edit → Undo** and **Edit → Redo** reverse page and mark changes.
 
-The **Page** tab shows the source file, page size, and rotation. From that tab you can also export the selected page as PDF, PNG, or JPG.
+The **Page** tab shows the source file, page size, and rotation. From that tab you can move to the previous or next page, rotate, copy, delete, or export the selected page as PDF, PNG, or JPG. Use toolbar **Prev** and **Next**, or Page Up and Page Down, to change pages.
 
 ## Add watermarks, numbers, and marks
 
@@ -93,7 +93,7 @@ Open the **Document** tab, or choose **Tools → Page size…**, **Compress…**
 
 ### Page size
 
-Choose original, A4, A3, A5, Letter, or Legal. Then set orientation, fit, and margin. These settings apply when you export PDF.
+Choose original, A4, A3, A5, Letter, or Legal. Then set **Orientation**, **Fit**, and **Margin**. These settings apply when you export PDF.
 
 ### Compression
 
@@ -154,7 +154,7 @@ The **Server** menu groups conversion and archive tasks:
 
 ## Search
 
-Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a word or phrase and press Enter. The tab lists matching lines from the extracted text. An empty search shows the full extracted text.
+Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a word or phrase and press Enter or click **Search**. The tab lists matching lines from the extracted text. An empty search shows the full extracted text.
 
 ![Chat tab showing lines that match the search term studio](ui/chat.png)
 
@@ -190,6 +190,8 @@ Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a wo
 | Ctrl+= | Zoom in |
 | Ctrl+- | Zoom out |
 | Ctrl+0 | Fit width |
+| Page Up | Previous page |
+| Page Down | Next page |
 | ? | Keyboard shortcuts |
 
 ## Related documents

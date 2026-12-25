@@ -1,4 +1,4 @@
-"""Capture Linux screenshots of the running PDF Editing Studio."""
+"""Capture Linux screenshots of the running raugen-pdf editor."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ UI = ROOT / "ui"
 def write_sample(path: Path) -> None:
     pdf = canvas.Canvas(str(path), pagesize=A4)
     pages = [
-        ("RauGen PDF Studio", "Open, arrange, and export PDF pages."),
+        ("raugen-pdf", "Open, arrange, and export PDF pages."),
         ("Page tools", "Rotate, duplicate, watermark, and number pages."),
         ("Export", "Write PDF, images, Word, Excel, or PowerPoint."),
     ]
@@ -39,7 +39,7 @@ def write_sample(path: Path) -> None:
         pdf.setFillColorRGB(0.25, 0.25, 0.28)
         y = 630
         for line in (
-            "This sample document is used for the desktop studio screenshots.",
+            "This sample document is used for the raugen-pdf screenshots.",
             "The pages panel lists every page. The viewer shows the current page.",
             "Properties on the right cover page edits, marks, layout, and export.",
         ):
@@ -65,7 +65,7 @@ def main() -> None:
     app = QApplication.instance() or QApplication([])
     app.setStyleSheet(STYLE)
     window = StudioWindow()
-    window.resize(1280, 820)
+    window.resize(1360, 860)
     window.show()
     engine.add_path(window.doc, str(sample))
     window.refresh()
