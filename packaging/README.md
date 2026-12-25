@@ -1,14 +1,12 @@
 # Packaging raugenPDF
 
-The packaged apps freeze the Qt studio with PyInstaller. Users run one binary or disk image; they do not install Python or Qt.
+Packaged builds include Python and Qt. Users run one binary or disk image.
 
-| Target | Output | Build host |
-| --- | --- | --- |
-| Linux x86_64 | `dist/release/raugenPDF-linux` | Linux |
-| Windows x86_64 | `dist/release/raugenPDF.exe` | Windows, or Linux with Docker and Wine |
-| macOS | `dist/release/raugenPDF.dmg` | macOS |
-
-Optional LibreOffice, OCRmyPDF, Tesseract, and Ghostscript are not bundled.
+| Target | Output |
+| --- | --- |
+| Windows | `raugenPDF.exe` |
+| macOS | `raugenPDF.dmg` |
+| Linux | `raugenPDF-linux` |
 
 ## Linux
 
@@ -18,7 +16,9 @@ python3 -m venv .venv
 .venv/bin/python packaging/build.py
 ```
 
-## Windows EXE
+The Linux build writes `dist/release/raugenPDF-linux`.
+
+## Windows
 
 On Windows:
 
@@ -32,9 +32,9 @@ On Linux, with Docker:
 packaging/build_windows_docker.sh
 ```
 
-The Windows build downloads ICU 78 DLLs into `packaging/windows-icu/` and places them beside `Qt6Core.dll`. Qt loads `icuuc.dll` from that folder. The download is cached locally and is not committed.
+The Windows build writes `dist/release/raugenPDF.exe`.
 
-## macOS DMG
+## macOS
 
 On a Mac:
 
@@ -42,4 +42,4 @@ On a Mac:
 packaging/build_macos.sh
 ```
 
-The script builds `raugenPDF.app` and wraps it in `raugenPDF.dmg` with an Applications link. This Linux workspace cannot run `hdiutil`, so it cannot produce that DMG.
+The Mac build writes `dist/release/raugenPDF.dmg`. Open the disk image and drag **raugenPDF** to Applications.
