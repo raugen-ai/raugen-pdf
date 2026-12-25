@@ -9,8 +9,10 @@ pip install git+https://github.com/raugen-ai/raugen-pdf.git
 From a local checkout:
 
 ```bash
-pip install -e .
+make setup
 ```
+
+Then import the package with `.venv/bin/python`.
 
 Importing the package does not start the studio.
 

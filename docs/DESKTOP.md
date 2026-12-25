@@ -6,7 +6,7 @@ This guide describes the raugen-pdf workspace and the tasks you can complete in 
 
 ## Workspace
 
-Start the studio with `make run`. It opens at [http://127.0.0.1:8771/](http://127.0.0.1:8771/).
+From the repository root, start the studio with `make run`. It opens at [http://127.0.0.1:8771/](http://127.0.0.1:8771/).
 
 The workspace has five areas:
 
