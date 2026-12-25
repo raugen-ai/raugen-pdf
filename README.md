@@ -8,8 +8,8 @@ raugen-pdf is a desktop PDF editor. Open PDFs and images, arrange pages, add mar
 
 | System | File |
 | --- | --- |
-| Windows | `raugen-pdf.exe` |
-| Linux | `raugen-pdf-linux` |
+| Windows | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) |
+| Linux | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) |
 | macOS | `raugen-pdf.dmg` |
 
 On Windows, open `raugen-pdf.exe`. On Linux, open `raugen-pdf-linux`. On a Mac, open `raugen-pdf.dmg` and drag **raugen-pdf** to Applications.
