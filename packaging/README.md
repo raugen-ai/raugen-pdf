@@ -43,7 +43,3 @@ packaging/build_macos.sh
 ```
 
 The script builds `RauGen PDF Studio.app` and wraps it in a DMG with an Applications link. This Linux workspace cannot run `hdiutil`, so it cannot produce that DMG.
-
-## GitHub release workflow
-
-`.github/workflows/release.yml` builds the Mac DMG and Windows EXE on `macos-latest` and `windows-latest`. A `v*` tag publishes those files to a GitHub release. The workflow needs a GitHub remote.
