@@ -1,4 +1,4 @@
-"""Qt PDF Editing Studio, laid out like the RauGen web studio."""
+"""Qt desktop PDF editor."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ QMenu { background: #18181b; border: 1px solid #3f3f46; padding: 4px 0; }
 QMenu::item { padding: 5px 18px; }
 QMenu::item:selected { background: #4f46e5; color: white; }
 QToolBar { background: #18181b; border-bottom: 1px solid #27272a; spacing: 4px; padding: 4px 8px; }
-QToolButton { background: transparent; color: #d4d4d8; border: 0; padding: 5px 7px; border-radius: 4px; }
+QToolButton { background: transparent; color: #d4d4d8; border: 0; padding: 5px 6px; border-radius: 4px; }
 QToolButton:hover { background: #27272a; color: white; }
 QToolButton:checked { background: #27272a; color: white; }
 QPushButton { background: #09090b; color: #d4d4d8; border: 1px solid #27272a; border-radius: 4px; padding: 5px 8px; }
@@ -125,7 +125,7 @@ class PageViewer(QScrollArea):
         super().__init__()
         self.setAcceptDrops(True)
         self.setWidgetResizable(True)
-        self.label = QLabel("Open or drop PDFs and images")
+        self.label = QLabel("Drop PDFs, images, or Office files here\nor click Open")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.setObjectName("muted")
         self.label.setMinimumSize(480, 360)
@@ -165,8 +165,9 @@ class StudioWindow(QMainWindow):
         self.compare_path: str | None = None
         self.highlight = True
         self.job: JobThread | None = None
-        self.setWindowTitle("PDF Editing Studio")
-        self.resize(1280, 820)
+        self.setWindowTitle("raugen-pdf")
+        self.resize(1360, 860)
+        self.setMinimumSize(1100, 700)
         self.setAcceptDrops(True)
         self._build_menus()
         self._build_toolbar()
@@ -192,7 +193,7 @@ class StudioWindow(QMainWindow):
         mark = QLabel()
         mark.setFixedSize(14, 14)
         mark.setStyleSheet("background:#ef4444; border-radius:4px;")
-        title = QLabel("PDF Editing Studio")
+        title = QLabel("raugen-pdf")
         title.setObjectName("title")
         title.setMinimumWidth(title.sizeHint().width())
         row.addWidget(mark)
@@ -284,6 +285,9 @@ class StudioWindow(QMainWindow):
         view.addAction(self._act("Fit width", self.fit, "Ctrl+0"))
         view.addAction(self._act("Actual size", lambda: self.set_zoom(1)))
         view.addSeparator()
+        view.addAction(self._act("Previous page", lambda: self.show_page(-1), "PgUp"))
+        view.addAction(self._act("Next page", lambda: self.show_page(1), "PgDown"))
+        view.addSeparator()
         self.pages_action = self._act("Pages panel", self.toggle_pages, checkable=True)
         self.pages_action.setChecked(True)
         self.props_action = self._act("Properties panel", self.toggle_props, checkable=True)
@@ -293,6 +297,7 @@ class StudioWindow(QMainWindow):
 
         help_menu = bar.addMenu("Help")
         help_menu.addAction(self._act("Keyboard shortcuts", self.show_shortcuts, "?"))
+        help_menu.addAction(self._act("About raugen-pdf", self.show_about))
 
     def _tool(self, text: str, slot, checkable: bool = False) -> QToolButton:
         button = QToolButton()
@@ -324,10 +329,10 @@ class StudioWindow(QMainWindow):
         bar.addSeparator()
         bar.addWidget(self._tool("Rotate L", lambda: self.rotate(270)))
         bar.addWidget(self._tool("Rotate R", lambda: self.rotate(90)))
-        bar.addWidget(self._tool("Up", lambda: self.move_by(-1)))
-        bar.addWidget(self._tool("Down", lambda: self.move_by(1)))
-        bar.addWidget(self._tool("Duplicate", self.duplicate))
         bar.addWidget(self._tool("Delete", self.delete_pages))
+        bar.addSeparator()
+        bar.addWidget(self._tool("Prev", lambda: self.show_page(-1)))
+        bar.addWidget(self._tool("Next", lambda: self.show_page(1)))
         bar.addSeparator()
         bar.addWidget(self._tool("−", lambda: self.set_zoom(self.zoom / 1.25)))
         self.zoom_label = QLabel("100%")
@@ -383,7 +388,7 @@ class StudioWindow(QMainWindow):
         self.splitter.addWidget(self.viewer)
         self.splitter.addWidget(self.props)
         self.splitter.setStretchFactor(1, 1)
-        self.splitter.setSizes([176, 816, 288])
+        self.splitter.setSizes([176, 860, 324])
         self.setCentralWidget(self.splitter)
 
     def _section(self, title: str) -> tuple[QWidget, QVBoxLayout]:
@@ -395,22 +400,46 @@ class StudioWindow(QMainWindow):
         layout.addWidget(heading)
         return box, layout
 
+    def _scroll(self, widget: QWidget) -> QScrollArea:
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setWidget(widget)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        return area
+
+    def _field(self, layout: QVBoxLayout, title: str, widget: QWidget) -> None:
+        label = QLabel(title)
+        label.setObjectName("muted")
+        layout.addWidget(label)
+        layout.addWidget(widget)
+
     def _build_properties(self) -> QTabWidget:
         tabs = QTabWidget()
-        tabs.setFixedWidth(288)
+        tabs.setFixedWidth(324)
 
         page_box, page_layout = self._section("Page")
         self.page_info = QLabel("No page selected.")
         self.page_info.setObjectName("muted")
         self.page_info.setWordWrap(True)
         page_layout.addWidget(self.page_info)
+        nav = QHBoxLayout()
+        for text, slot in (("Previous", lambda: self.show_page(-1)), ("Next", lambda: self.show_page(1))):
+            button = QPushButton(text)
+            button.clicked.connect(slot)
+            nav.addWidget(button)
+        page_layout.addLayout(nav)
         row = QHBoxLayout()
-        for text, slot in (("Rotate L", lambda: self.rotate(270)), ("Rotate R", lambda: self.rotate(90)),
-                           ("Copy", self.duplicate), ("Delete", self.delete_pages)):
+        for text, slot in (("Rotate L", lambda: self.rotate(270)), ("Rotate R", lambda: self.rotate(90))):
             button = QPushButton(text)
             button.clicked.connect(slot)
             row.addWidget(button)
         page_layout.addLayout(row)
+        edit_row = QHBoxLayout()
+        for text, slot in (("Copy", self.duplicate), ("Delete", self.delete_pages)):
+            button = QPushButton(text)
+            button.clicked.connect(slot)
+            edit_row.addWidget(button)
+        page_layout.addLayout(edit_row)
         export_row = QHBoxLayout()
         for text, slot in (("PDF", lambda: self.export_pdf(True)), ("PNG", lambda: self.export_images("png", True)),
                            ("JPG", lambda: self.export_images("jpg", True))):
@@ -419,7 +448,7 @@ class StudioWindow(QMainWindow):
             export_row.addWidget(button)
         page_layout.addLayout(export_row)
         page_layout.addStretch()
-        tabs.addTab(page_box, "Page")
+        tabs.addTab(self._scroll(page_box), "Page")
 
         add_box = QWidget()
         add_layout = QVBoxLayout(add_box)
@@ -446,9 +475,13 @@ class StudioWindow(QMainWindow):
         add_layout.addWidget(QLabel("Watermark"))
         add_layout.addWidget(self.wm_on)
         add_layout.addWidget(self.wm_text)
-        add_layout.addWidget(QLabel("Size"))
+        self.wm_size_label = QLabel("Size  48")
+        self.wm_size_label.setObjectName("muted")
+        add_layout.addWidget(self.wm_size_label)
         add_layout.addWidget(self.wm_size)
-        add_layout.addWidget(QLabel("Opacity"))
+        self.wm_opacity_label = QLabel("Opacity  25%")
+        self.wm_opacity_label.setObjectName("muted")
+        add_layout.addWidget(self.wm_opacity_label)
         add_layout.addWidget(self.wm_opacity)
         add_layout.addWidget(self.wm_diag)
         add_layout.addWidget(color_btn)
@@ -467,9 +500,9 @@ class StudioWindow(QMainWindow):
         self.num_start.valueChanged.connect(self._numbers_changed)
         add_layout.addWidget(QLabel("Page numbers"))
         add_layout.addWidget(self.num_on)
-        add_layout.addWidget(self.num_pos)
-        add_layout.addWidget(self.num_fmt)
-        add_layout.addWidget(self.num_start)
+        self._field(add_layout, "Position", self.num_pos)
+        self._field(add_layout, "Format", self.num_fmt)
+        self._field(add_layout, "Start at", self.num_start)
         self.sign_text = QLineEdit()
         self.sign_text.setPlaceholderText("Signature name")
         sign_btn = QPushButton("Add signature")
@@ -490,7 +523,7 @@ class StudioWindow(QMainWindow):
         add_layout.addWidget(self.bar_text)
         add_layout.addWidget(bar_btn)
         add_layout.addStretch()
-        tabs.addTab(add_box, "Add")
+        tabs.addTab(self._scroll(add_box), "Add")
 
         doc_box = QWidget()
         doc_layout = QVBoxLayout(doc_box)
@@ -518,20 +551,17 @@ class StudioWindow(QMainWindow):
         self.highlight_box = QCheckBox("Highlight differences")
         self.highlight_box.setChecked(True)
         self.highlight_box.toggled.connect(self._set_highlight)
-        doc_layout.addWidget(QLabel("Page size"))
-        doc_layout.addWidget(self.size_box)
-        doc_layout.addWidget(self.orient_box)
-        doc_layout.addWidget(self.fit_box)
-        doc_layout.addWidget(QLabel("Margin"))
-        doc_layout.addWidget(self.margin_box)
-        doc_layout.addWidget(QLabel("Compress"))
-        doc_layout.addWidget(self.compress_box)
+        self._field(doc_layout, "Page size", self.size_box)
+        self._field(doc_layout, "Orientation", self.orient_box)
+        self._field(doc_layout, "Fit", self.fit_box)
+        self._field(doc_layout, "Margin", self.margin_box)
+        self._field(doc_layout, "Compress", self.compress_box)
         doc_layout.addWidget(compress_btn)
         doc_layout.addWidget(QLabel("Compare"))
         doc_layout.addWidget(compare_btn)
         doc_layout.addWidget(self.highlight_box)
         doc_layout.addStretch()
-        tabs.addTab(doc_box, "Document")
+        tabs.addTab(self._scroll(doc_box), "Document")
 
         export_box = QWidget()
         export_layout = QVBoxLayout(export_box)
@@ -540,30 +570,35 @@ class StudioWindow(QMainWindow):
         self.scale_box.addItems(["1", "2", "3", "4"])
         self.scale_box.setCurrentText("2")
         self.scale_box.currentTextChanged.connect(lambda value: setattr(self.doc, "image_scale", int(value)))
-        export_layout.addWidget(QLabel("Image size"))
-        export_layout.addWidget(self.scale_box)
-        grid = QHBoxLayout()
+        self._field(export_layout, "Image size", self.scale_box)
+        export_layout.addWidget(QLabel("Images"))
+        image_row = QHBoxLayout()
         for text, slot in (("PNG", lambda: self.export_images("png")), ("JPG", lambda: self.export_images("jpg")),
-                           ("GIF", self.export_gif), ("Split", self.split_pages)):
+                           ("GIF", self.export_gif)):
             button = QPushButton(text)
             button.clicked.connect(slot)
-            export_layout.addWidget(button)
-        for text, slot in (("Text", self.export_text), ("Word", self.export_word), ("Excel", self.export_excel),
-                           ("PowerPoint", self.export_pptx)):
+            image_row.addWidget(button)
+        export_layout.addLayout(image_row)
+        export_layout.addWidget(QLabel("Document"))
+        for text, slot in (("Split pages", self.split_pages), ("Text", self.export_text), ("Word", self.export_word),
+                           ("Excel", self.export_excel), ("PowerPoint", self.export_pptx)):
             button = QPushButton(text)
             button.clicked.connect(slot)
             export_layout.addWidget(button)
         export_layout.addStretch()
-        tabs.addTab(export_box, "Export")
+        tabs.addTab(self._scroll(export_box), "Export")
 
         chat_box = QWidget()
         chat_layout = QVBoxLayout(chat_box)
         self.chat_search = QLineEdit()
         self.chat_search.setPlaceholderText("Search this PDF")
         self.chat_search.returnPressed.connect(self.search_text)
+        search_btn = QPushButton("Search")
+        search_btn.clicked.connect(self.search_text)
         self.chat_view = QTextEdit()
         self.chat_view.setReadOnly(True)
         chat_layout.addWidget(self.chat_search)
+        chat_layout.addWidget(search_btn)
         chat_layout.addWidget(self.chat_view)
         tabs.addTab(chat_box, "Chat")
         self.tabs = tabs
@@ -579,7 +614,7 @@ class StudioWindow(QMainWindow):
 
     def error(self, text: str) -> None:
         self.status.showMessage(text, 8000)
-        QMessageBox.warning(self, "PDF Editing Studio", text)
+        QMessageBox.warning(self, "raugen-pdf", text)
 
     def refresh(self) -> None:
         count = len(self.doc.pages)
@@ -589,8 +624,10 @@ class StudioWindow(QMainWindow):
         for index, page in enumerate(self.doc.pages):
             source = self.doc.sources.get(page.source) if page.source else None
             name = source.name if source else "Blank"
-            item = QListWidgetItem(f"{index + 1}  {name}")
+            item = QListWidgetItem(str(index + 1))
+            item.setToolTip(name)
             item.setData(Qt.ItemDataRole.UserRole, page.id)
+            item.setTextAlignment(Qt.AlignmentFlag.AlignHCenter)
             try:
                 thumb = engine.preview_page(self.doc, page, scale=0.28)
                 item.setIcon(icon_from_image(thumb))
@@ -615,7 +652,7 @@ class StudioWindow(QMainWindow):
     def _refresh_viewer(self) -> None:
         page = self.doc.page_by_id(self.doc.current)
         if not page:
-            self.viewer.show_image(None, "Open or drop PDFs and images\nAdd several files to merge them.")
+            self.viewer.show_image(None, "Drop PDFs, images, or Office files here\nor click Open. Several files merge into one document.")
             return
         scale = self.zoom * 1.4
         if self.fit_width:
@@ -685,7 +722,7 @@ class StudioWindow(QMainWindow):
         self.open_files(filt)
 
     def open_files(self, filt: str | None = None) -> None:
-        filt = filt or "Studio files (*.pdf *.png *.jpg *.jpeg *.webp *.gif *.bmp *.tif *.tiff *.txt *.csv *.html *.htm *.doc *.docx *.rtf *.odt *.xls *.xlsx *.ods *.ppt *.pptx *.odp *.epub *.mobi)"
+        filt = filt or "raugen-pdf files (*.pdf *.png *.jpg *.jpeg *.webp *.gif *.bmp *.tif *.tiff *.txt *.csv *.html *.htm *.doc *.docx *.rtf *.odt *.xls *.xlsx *.ods *.ppt *.pptx *.odp *.epub *.mobi *.azw3 *.djvu *.pdb)"
         paths, _ = QFileDialog.getOpenFileNames(self, "Open", "", filt)
         if paths:
             self.add_paths(paths)
@@ -813,6 +850,16 @@ class StudioWindow(QMainWindow):
         self.doc.insert_blank()
         self.refresh()
 
+    def show_page(self, delta: int) -> None:
+        if not self.doc.pages:
+            return
+        index = next((i for i, page in enumerate(self.doc.pages) if page.id == self.doc.current), 0)
+        index = max(0, min(len(self.doc.pages) - 1, index + delta))
+        page = self.doc.pages[index]
+        self.doc.current = page.id
+        self.doc.selected = [page.id]
+        self.refresh()
+
     def set_zoom(self, value: float) -> None:
         self.fit_width = False
         self.zoom = max(0.25, min(4.0, value))
@@ -844,7 +891,15 @@ class StudioWindow(QMainWindow):
             "Keyboard shortcuts",
             "Ctrl+O  Open\nCtrl+S  Export PDF\nCtrl+Z  Undo\nCtrl+Shift+Z  Redo\n"
             "Ctrl+A  Select all\nCtrl+D  Duplicate\nDel  Delete\nR  Rotate right\n"
-            "Shift+R  Rotate left\n[ / ]  Move pages\nB  Blank page\nCtrl+0  Fit width",
+            "Shift+R  Rotate left\n[ / ]  Move pages\nB  Blank page\n"
+            "Page Up / Page Down  Previous or next page\nCtrl+0  Fit width",
+        )
+
+    def show_about(self) -> None:
+        QMessageBox.information(
+            self,
+            "About raugen-pdf",
+            "raugen-pdf is a desktop PDF editor.\nOpen, arrange, mark, and export PDF pages.",
         )
 
     def _watermark_changed(self) -> None:
@@ -852,6 +907,8 @@ class StudioWindow(QMainWindow):
         self.doc.watermark.text = self.wm_text.text()
         self.doc.watermark.size = self.wm_size.value()
         self.doc.watermark.opacity = self.wm_opacity.value() / 100
+        self.wm_size_label.setText(f"Size  {self.wm_size.value()}")
+        self.wm_opacity_label.setText(f"Opacity  {self.wm_opacity.value()}%")
         self.doc.watermark.diagonal = self.wm_diag.isChecked()
         self._refresh_viewer()
 
@@ -970,7 +1027,10 @@ class StudioWindow(QMainWindow):
             self.chat_view.setPlainText(text)
             return
         hits = [line for line in text.splitlines() if query in line.lower()]
-        self.chat_view.setPlainText("\n".join(hits) if hits else "No matches in the extracted text.")
+        if hits:
+            self.chat_view.setPlainText(f"{len(hits)} match{'es' if len(hits) != 1 else ''}\n\n" + "\n".join(hits))
+        else:
+            self.chat_view.setPlainText("No matches in the extracted text.")
 
     def _run(self, fn, refresh: bool = False) -> None:
         self.status.showMessage("Working…")
@@ -991,6 +1051,8 @@ class StudioWindow(QMainWindow):
 
 def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
+    app.setApplicationName("raugen-pdf")
+    app.setApplicationDisplayName("raugen-pdf")
     app.setStyleSheet(STYLE)
     window = StudioWindow()
     window.show()
