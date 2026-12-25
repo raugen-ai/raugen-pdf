@@ -106,6 +106,12 @@ a = Analysis(
     ],
     noarchive=False,
 )
+from PyInstaller.config import CONF
+
+sys.path.insert(0, str(ROOT / "packaging"))
+from build_privacy import sanitize_analysis
+
+sanitize_analysis(a, CONF["workpath"], CONF["code_cache"])
 pyz = PYZ(a.pure)
 
 exe = EXE(

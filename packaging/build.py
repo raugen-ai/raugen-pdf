@@ -100,6 +100,9 @@ def build_windows() -> Path:
     exe = DIST / f"{APP_NAME}.exe"
     if not exe.exists():
         raise SystemExit(f"Missing Windows executable: {exe}")
+    from build_privacy import check_archive
+
+    check_archive(exe)
     return copy_release(exe, "raugen-pdf.exe")
 
 
@@ -107,6 +110,9 @@ def build_linux() -> Path:
     binary = DIST / APP_NAME
     if not binary.exists():
         raise SystemExit(f"Missing Linux binary: {binary}")
+    from build_privacy import check_archive
+
+    check_archive(binary)
     return copy_release(binary, "raugen-pdf-linux")
 
 

@@ -31,6 +31,15 @@ On Linux:
 
 The build writes `dist/release/raugen-pdf-linux`.
 
+The frozen builds replace personal home directories in Python's build settings
+with `/opt/build`. Windows and Linux builds inspect the decompressed package for
+the builder's home directory and checkout path before copying it to `dist/release`.
+To repeat that check locally, run
+
+```bash
+.venv/bin/python packaging/build_privacy.py dist/release/raugen-pdf-linux
+```
+
 ## Windows
 
 On Windows:
