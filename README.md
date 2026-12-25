@@ -1,18 +1,18 @@
-# raugenPDF
+# raugen-pdf
 
-raugenPDF is a desktop PDF editor. Open PDFs and images, arrange pages, add marks, and export PDF, images, or Office files.
+raugen-pdf is a desktop PDF editor. Open PDFs and images, arrange pages, add marks, and export PDF, images, or Office files.
 
-![raugenPDF with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
+![raugen-pdf with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
 ## Download
 
 | System | File |
 | --- | --- |
-| Windows | [raugenPDF.exe](https://images.raugen.com/raugenPDF/raugenPDF.exe) |
-| Linux | [raugenPDF-linux](https://images.raugen.com/raugenPDF/raugenPDF-linux) |
-| macOS | `raugenPDF.dmg` |
+| Windows | `raugen-pdf.exe` |
+| Linux | `raugen-pdf-linux` |
+| macOS | `raugen-pdf.dmg` |
 
-On Windows, open `raugenPDF.exe`. On Linux, open `raugenPDF-linux`. On a Mac, open `raugenPDF.dmg` and drag **raugenPDF** to Applications.
+On Windows, open `raugen-pdf.exe`. On Linux, open `raugen-pdf-linux`. On a Mac, open `raugen-pdf.dmg` and drag **raugen-pdf** to Applications.
 
 Packaged builds include everything needed to run the editor.
 
