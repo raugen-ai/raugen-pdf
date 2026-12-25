@@ -7,7 +7,7 @@ from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_dyn
 
 ROOT = Path(SPECPATH).resolve().parent
 ICON_DIR = ROOT / "packaging" / "icons"
-APP_NAME = "raugenPDF"
+APP_NAME = "raugen-pdf"
 
 datas = []
 binaries = []
@@ -129,7 +129,7 @@ if sys.platform == "darwin":
         exe,
         name=f"{APP_NAME}.app",
         icon=str(ICON_DIR / "studio.icns") if (ICON_DIR / "studio.icns").exists() else icon,
-        bundle_identifier="ai.raugen.raugenpdf",
+        bundle_identifier="ai.raugen.raugen-pdf",
         info_plist={
             "CFBundleName": APP_NAME,
             "CFBundleDisplayName": APP_NAME,
