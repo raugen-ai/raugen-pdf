@@ -6,11 +6,15 @@ import csv
 import difflib
 import io
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 import pypdfium2 as pdfium
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
@@ -41,12 +45,165 @@ from raugen_pdf.model import (
 POINTS_PER_MM = 72 / 25.4
 
 
+def _tool_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    extra = os.environ.get("RAUGEN_PDF_TOOLS")
+    if extra:
+        dirs.extend(Path(part) for part in extra.split(os.pathsep) if part)
+    home = Path.home()
+    if sys.platform == "win32":
+        program_files = [Path(os.environ.get("ProgramFiles", r"C:\Program Files"))]
+        program_files_x86 = os.environ.get("ProgramFiles(x86)")
+        if program_files_x86:
+            program_files.append(Path(program_files_x86))
+        for base in program_files:
+            dirs.extend(
+                [
+                    base / "LibreOffice" / "program",
+                    base / "Tesseract-OCR",
+                    base / "Calibre2",
+                    base / "gs",
+                ]
+            )
+            gs_root = base / "gs"
+            if gs_root.is_dir():
+                dirs.extend(sorted(gs_root.glob("*/bin")))
+    elif sys.platform == "darwin":
+        dirs.extend(
+            [
+                Path("/Applications/LibreOffice.app/Contents/MacOS"),
+                home / "Applications" / "LibreOffice.app" / "Contents" / "MacOS",
+                Path("/Applications/calibre.app/Contents/MacOS"),
+                home / "Applications" / "calibre.app" / "Contents" / "MacOS",
+                Path("/opt/homebrew/bin"),
+                Path("/usr/local/bin"),
+                Path("/opt/local/bin"),
+            ]
+        )
+    else:
+        dirs.extend(
+            [
+                Path("/usr/bin"),
+                Path("/usr/local/bin"),
+                Path("/opt/libreoffice/program"),
+                Path("/usr/lib/libreoffice/program"),
+                Path("/opt/calibre"),
+                Path("/snap/bin"),
+            ]
+        )
+    exe_dir = Path(sys.executable).resolve().parent
+    dirs.extend([exe_dir, exe_dir / "tools", exe_dir.parent / "tools", exe_dir.parent / "Resources" / "tools"])
+    unique: list[Path] = []
+    for directory in dirs:
+        if directory not in unique:
+            unique.append(directory)
+    return unique
+
+
 def which_tool(*names: str) -> str | None:
     for name in names:
         path = shutil.which(name)
         if path:
             return path
+    for directory in _tool_dirs():
+        for name in names:
+            candidate = directory / name
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                return str(candidate)
+            if sys.platform == "win32":
+                exe = directory / f"{name}.exe"
+                if exe.is_file():
+                    return str(exe)
     return None
+
+
+def _existing_dirs(paths: list[Path]) -> list[str]:
+    found: list[str] = []
+    for path in paths:
+        if path.is_dir():
+            text = str(path)
+            if text not in found:
+                found.append(text)
+    return found
+
+
+def _ghostscript_lib(gs: str) -> str | None:
+    binary = Path(gs).resolve()
+    share_roots = [
+        binary.parent.parent / "share" / "ghostscript",
+        binary.parent.parent.parent / "share" / "ghostscript",
+    ]
+    parts: list[Path] = []
+    for root in share_roots:
+        if not root.is_dir():
+            continue
+        for version in sorted((item for item in root.iterdir() if item.is_dir()), reverse=True):
+            init = version / "Resource" / "Init"
+            if (init / "gs_init.ps").is_file():
+                parts = [init, version / "lib", version / "Resource" / "Font", version / "Resource"]
+                break
+        if parts:
+            break
+    if not parts:
+        lib = binary.parent.parent / "lib"
+        if (lib / "gs_init.ps").is_file():
+            parts = [lib, binary.parent.parent / "Resource", binary.parent.parent / "fonts"]
+    found = _existing_dirs(parts)
+    return os.pathsep.join(found) if found else None
+
+
+def _tessdata_prefix(tesseract: str) -> str | None:
+    binary = Path(tesseract).resolve()
+    candidates = [
+        binary.parent / "tessdata",
+        binary.parent.parent / "tessdata",
+        binary.parent.parent / "share" / "tessdata",
+        binary.parent.parent / "share" / "tesseract-ocr" / "tessdata",
+    ]
+    share = binary.parent.parent / "share" / "tesseract-ocr"
+    if share.is_dir():
+        candidates.extend(sorted(share.glob("*/tessdata"), reverse=True))
+    for candidate in candidates:
+        if candidate.is_dir() and any(candidate.glob("*.traineddata")):
+            return str(candidate)
+    return None
+
+
+def _tool_env() -> dict[str, str]:
+    env = os.environ.copy()
+    path_parts = _existing_dirs(_tool_dirs())
+    for name in ("gs", "gswin64c", "gswin32c", "tesseract", "ocrmypdf", "libreoffice", "soffice", "ebook-convert"):
+        found = which_tool(name)
+        if found:
+            directory = str(Path(found).resolve().parent)
+            if directory not in path_parts:
+                path_parts.insert(0, directory)
+    current = env.get("PATH", "")
+    env["PATH"] = os.pathsep.join([*path_parts, current] if current else path_parts)
+    if not env.get("GS_LIB"):
+        gs = which_tool("gs", "gswin64c", "gswin32c")
+        lib = _ghostscript_lib(gs) if gs else None
+        if lib:
+            env["GS_LIB"] = lib
+    if not env.get("TESSDATA_PREFIX"):
+        tesseract = which_tool("tesseract")
+        prefix = _tessdata_prefix(tesseract) if tesseract else None
+        if prefix:
+            env["TESSDATA_PREFIX"] = prefix
+    return env
+
+
+def _run_tool(command: list[str], failure: str, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, env=_tool_env())
+    except subprocess.TimeoutExpired as exc:
+        raise StudioError(f"{failure} The tool took too long.") from exc
+    except OSError as exc:
+        raise StudioError(f"{failure} {exc}") from exc
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        raise StudioError(detail or failure)
+    return result
 
 
 def suffix(path: str | Path) -> str:
@@ -443,13 +600,15 @@ def compress_pdf(doc: StudioDocument, path: str, keep_text: bool = False) -> Non
         source = Path(tmp) / "in.pdf"
         export_pdf(doc, str(source))
         gs = which_tool("gs", "gswin64c", "gswin32c")
-        if keep_text and gs:
-            subprocess.run(
+        if gs:
+            _run_tool(
                 [gs, "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.4", f"-dPDFSETTINGS=/{doc.compression}",
                  "-dNOPAUSE", "-dQUIET", "-dBATCH", "-dSAFER", f"-sOutputFile={path}", str(source)],
-                check=True,
+                "Ghostscript compression failed.",
             )
             return
+        if keep_text:
+            raise StudioError("Install Ghostscript to compress a PDF and keep selectable text.")
         dpi = {"screen": 72, "ebook": 120, "printer": 150, "prepress": 220, "default": 140}.get(doc.compression, 120)
         quality = {"screen": 45, "ebook": 65, "printer": 80, "prepress": 90, "default": 70}.get(doc.compression, 65)
         pdf = open_pdfium(source.read_bytes())
@@ -478,26 +637,160 @@ def convert_to_pdf(path: Path) -> Path:
     ebook = which_tool("ebook-convert")
     if ext in EBOOK_EXTS and ebook:
         out = out_dir / f"{path.stem}.pdf"
-        subprocess.run([ebook, str(path), str(out)], check=True, capture_output=True)
+        _run_tool([ebook, str(path), str(out)], "E-book conversion failed.")
         return out
-    if office:
+    if ext == ".epub":
+        if not office:
+            raise StudioError("Install LibreOffice or Calibre to convert EPUB files.")
+        html = _epub_to_html(path, out_dir / "epub")
+        return _libreoffice_to_pdf(html, out_dir, office)
+    if office and ext in OFFICE_EXTS | {".pdb"}:
         return _libreoffice_to_pdf(path, out_dir, office)
+    if ext in EBOOK_EXTS:
+        raise StudioError("Install Calibre to convert this e-book. EPUB and PalmDoc files can also use LibreOffice.")
     raise StudioError("Install LibreOffice to convert Office, HTML, or e-book files.")
+
+
+def _xml_local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _extract_epub(path: Path, dest: Path) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    root = dest.resolve()
+    try:
+        archive = zipfile.ZipFile(path)
+    except zipfile.BadZipFile as exc:
+        raise StudioError("This EPUB file could not be opened.") from exc
+    with archive:
+        for info in archive.infolist():
+            name = info.filename.replace("\\", "/")
+            if not name or name.endswith("/"):
+                continue
+            target = (root / name).resolve()
+            if root != target and root not in target.parents:
+                raise StudioError("This e-book archive is not safe to open.")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(info) as source, target.open("wb") as output:
+                shutil.copyfileobj(source, output)
+
+
+def _epub_opf(extract_dir: Path) -> Path:
+    container = extract_dir / "META-INF" / "container.xml"
+    if not container.is_file():
+        raise StudioError("This EPUB file is missing its package document.")
+    try:
+        tree = ET.parse(container)
+    except ET.ParseError as exc:
+        raise StudioError("This EPUB package document could not be read.") from exc
+    for node in tree.iter():
+        if _xml_local(node.tag) == "rootfile":
+            full_path = node.get("full-path")
+            if full_path:
+                opf = (extract_dir / full_path).resolve()
+                if extract_dir.resolve() in opf.parents or opf == extract_dir.resolve():
+                    if opf.is_file():
+                        return opf
+    raise StudioError("This EPUB file is missing its package document.")
+
+
+def _epub_spine(opf: Path, extract_dir: Path) -> list[Path]:
+    try:
+        tree = ET.parse(opf)
+    except ET.ParseError as exc:
+        raise StudioError("This EPUB package document could not be read.") from exc
+    manifest: dict[str, str] = {}
+    spine_ids: list[str] = []
+    for node in tree.iter():
+        name = _xml_local(node.tag)
+        if name == "item" and node.get("id") and node.get("href"):
+            manifest[node.get("id", "")] = node.get("href", "")
+        elif name == "itemref" and node.get("idref"):
+            spine_ids.append(node.get("idref", ""))
+    files: list[Path] = []
+    root = extract_dir.resolve()
+    for item_id in spine_ids:
+        href = manifest.get(item_id)
+        if not href:
+            continue
+        chapter = (opf.parent / unquote(urlparse(href).path)).resolve()
+        if root not in chapter.parents and chapter != root:
+            continue
+        if chapter.is_file():
+            files.append(chapter)
+    if not files:
+        raise StudioError("This EPUB file has no readable chapters.")
+    return files
+
+
+_URL_ATTR = re.compile(r"""(?P<attr>\b(?:src|href|poster)\s*=\s*)(?P<quote>['"])(?P<url>.*?)(?P=quote)""", re.I)
+_CSS_URL = re.compile(r"""url\(\s*(?P<quote>['"]?)(?P<url>[^'")]+)(?P=quote)\s*\)""", re.I)
+
+
+def _absolute_ebook_url(url: str, base: Path) -> str:
+    parsed = urlparse(url)
+    if parsed.scheme or url.startswith("#") or url.startswith("//"):
+        return url
+    target = (base / unquote(parsed.path)).resolve()
+    if not target.exists():
+        return url
+    uri = target.as_uri()
+    if parsed.fragment:
+        uri += f"#{parsed.fragment}"
+    return uri
+
+
+def _rewrite_ebook_html(html: str, base: Path) -> str:
+    def replace_attr(match: re.Match[str]) -> str:
+        url = _absolute_ebook_url(match.group("url"), base)
+        return f"{match.group('attr')}{match.group('quote')}{url}{match.group('quote')}"
+
+    def replace_css(match: re.Match[str]) -> str:
+        url = _absolute_ebook_url(match.group("url"), base)
+        quote = match.group("quote")
+        return f"url({quote}{url}{quote})"
+
+    return _CSS_URL.sub(replace_css, _URL_ATTR.sub(replace_attr, html))
+
+
+def _html_body(html: str) -> str:
+    match = re.search(r"<body\b[^>]*>(.*)</body>", html, re.I | re.S)
+    return match.group(1) if match else html
+
+
+def _epub_to_html(path: Path, dest: Path) -> Path:
+    _extract_epub(path, dest)
+    chapters = _epub_spine(_epub_opf(dest), dest)
+    parts = [
+        "<!DOCTYPE html>",
+        '<html><head><meta charset="utf-8"><title>EPUB</title></head><body>',
+    ]
+    for chapter in chapters:
+        html = chapter.read_text(encoding="utf-8", errors="replace")
+        parts.append(_html_body(_rewrite_ebook_html(html, chapter.parent)))
+    parts.append("</body></html>")
+    out = dest / "book.html"
+    out.write_text("\n".join(parts), encoding="utf-8")
+    return out
 
 
 def _libreoffice_to_pdf(path: Path, out_dir: Path, office: str) -> Path:
     profile = out_dir / "profile"
     profile.mkdir(exist_ok=True)
-    env = os.environ.copy()
+    env = _tool_env()
     env["LC_ALL"] = "C.UTF-8"
-    result = subprocess.run(
-        [office, "--headless", "--convert-to", "pdf", "--outdir", str(out_dir),
-         f"-env:UserInstallation=file://{profile}", str(path)],
-        capture_output=True, text=True, env=env, timeout=300,
-    )
+    try:
+        result = subprocess.run(
+            [office, "--headless", "--convert-to", "pdf", "--outdir", str(out_dir),
+             f"-env:UserInstallation=file://{profile}", str(path)],
+            capture_output=True, text=True, env=env, timeout=300,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise StudioError("LibreOffice conversion took too long.") from exc
     produced = out_dir / f"{path.stem}.pdf"
     if result.returncode != 0 or not produced.exists():
-        raise StudioError(result.stderr.strip() or "LibreOffice conversion failed.")
+        detail = (result.stderr or result.stdout or "").strip()
+        raise StudioError(detail or "LibreOffice conversion failed.")
     return produced
 
 
@@ -546,24 +839,39 @@ def _html_to_pdf(path: Path, out: Path) -> None:
     _txt_to_pdf(fallback, out)
 
 
-def run_ocr(doc: StudioDocument, path: str, language: str = "eng") -> None:
+def _ocr_tool() -> str:
     ocrmypdf = which_tool("ocrmypdf")
+    tesseract = which_tool("tesseract")
+    ghostscript = which_tool("gs", "gswin64c", "gswin32c")
+    missing = []
     if not ocrmypdf:
-        raise StudioError("Install OCRmyPDF and Tesseract to make a searchable PDF.")
+        missing.append("OCRmyPDF")
+    if not tesseract:
+        missing.append("Tesseract")
+    if not ghostscript:
+        missing.append("Ghostscript")
+    if missing:
+        raise StudioError("Install " + ", ".join(missing) + " to make a searchable PDF or PDF/A.")
+    return ocrmypdf
+
+
+def run_ocr(doc: StudioDocument, path: str, language: str = "eng") -> None:
+    ocrmypdf = _ocr_tool()
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "in.pdf"
         export_pdf(doc, str(source))
-        subprocess.run([ocrmypdf, "-l", language, "--force-ocr", str(source), path], check=True)
+        _run_tool([ocrmypdf, "-l", language, "--force-ocr", str(source), path], "OCR failed.")
 
 
 def run_pdfa(doc: StudioDocument, path: str, language: str = "eng") -> None:
-    ocrmypdf = which_tool("ocrmypdf")
-    if not ocrmypdf:
-        raise StudioError("Install OCRmyPDF to convert to PDF/A.")
+    ocrmypdf = _ocr_tool()
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp) / "in.pdf"
         export_pdf(doc, str(source))
-        subprocess.run([ocrmypdf, "-l", language, "--skip-text", "--output-type", "pdfa-2", str(source), path], check=True)
+        _run_tool(
+            [ocrmypdf, "-l", language, "--skip-text", "--output-type", "pdfa-2", str(source), path],
+            "PDF/A conversion failed.",
+        )
 
 
 def pdf_to_docx_layout(doc: StudioDocument, path: str) -> None:
