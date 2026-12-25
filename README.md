@@ -8,9 +8,9 @@ raugenPDF is a desktop PDF editor. Open PDFs and images, arrange pages, add mark
 
 | System | File |
 | --- | --- |
-| Windows | `raugenPDF.exe` |
+| Windows | [raugenPDF.exe](https://images.raugen.com/raugenPDF/raugenPDF.exe) |
+| Linux | [raugenPDF-linux](https://images.raugen.com/raugenPDF/raugenPDF-linux) |
 | macOS | `raugenPDF.dmg` |
-| Linux | `raugenPDF-linux` |
 
 On Windows, open `raugenPDF.exe`. On Linux, open `raugenPDF-linux`. On a Mac, open `raugenPDF.dmg` and drag **raugenPDF** to Applications.
 
