@@ -57,19 +57,17 @@ Text and CSV files convert to PDF in the editor. **Compress PDF** writes a small
 - A browser, when running the studio from source
 - No separate Python install for the published desktop packages
 
-## Install from source
-
-Linux and macOS:
+## Run from source
 
 ```bash
 git clone https://github.com/raugen-ai/raugen-pdf.git
 cd raugen-pdf
-python3 -m venv .venv
-.venv/bin/pip install -e .
-.venv/bin/python -m raugen_pdf
+make run
 ```
 
-Windows:
+`make run` creates `.venv` if needed, installs the package, and opens the studio at [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Use `make run ARGS=--no-browser` on a headless host, or `make run PORT=8871` for another port. `make test` runs the test suite. `make package` builds the desktop package for the current system.
+
+On Windows without Make:
 
 ```powershell
 git clone https://github.com/raugen-ai/raugen-pdf.git
@@ -78,15 +76,6 @@ py -3 -m venv .venv
 .venv\Scripts\pip install -e .
 .venv\Scripts\python.exe -m raugen_pdf
 ```
-
-On Linux and macOS, the Makefile runs the same steps from the repository root:
-
-```bash
-make install
-make run
-```
-
-`make test` runs the test suite. `make package` builds the desktop package for the current system.
 
 ## Use from Python
 
