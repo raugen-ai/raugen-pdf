@@ -12,13 +12,13 @@ Packaged builds include Python and Qt. Users do not install those separately.
 
 | System | File | How to build |
 | --- | --- | --- |
-| Windows x86_64 | `downloads/raugenPDF.exe` | `packaging/build_windows_docker.sh` on Linux, or `packaging/build_windows.ps1` on Windows |
-| macOS | `downloads/raugenPDF.dmg` | `packaging/build_macos.sh` on a Mac |
-| Linux x86_64 | `dist/release/raugenPDF-linux` | `.venv/bin/python packaging/build.py` |
+| Windows x86_64 | `raugenPDF.exe` | `packaging/build_windows_docker.sh` on Linux, or `packaging/build_windows.ps1` on Windows |
+| macOS | `raugenPDF.dmg` | `packaging/build_macos.sh` on a Mac |
+| Linux x86_64 | `raugenPDF-linux` | `.venv/bin/python packaging/build.py` |
 
 Open the Windows EXE or the Linux binary directly. On a Mac, open the DMG and drag **raugenPDF** to Applications.
 
-These are unsigned development builds. Download `raugenPDF.exe` or `raugenPDF.dmg` from the `downloads` folder. A Mac DMG has to be built on macOS. See the [packaging guide](packaging/README.md).
+These are unsigned development builds. The Windows EXE is about 223 MB, which GitHub will not store in the git tree. A Mac DMG has to be built on macOS. See the [packaging guide](packaging/README.md).
 
 ## Run from source
 
