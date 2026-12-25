@@ -1,8 +1,8 @@
-# Using raugenPDF
+# Using raugen-pdf
 
-raugenPDF opens with a menu bar, toolbar, pages panel, viewer, and properties column.
+raugen-pdf opens with a menu bar, toolbar, pages panel, viewer, and properties column.
 
-![raugenPDF with page thumbnails and the current page in the viewer](ui/studio.png)
+![raugen-pdf with page thumbnails and the current page in the viewer](ui/studio.png)
 
 ## Open and arrange pages
 
