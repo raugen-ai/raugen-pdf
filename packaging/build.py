@@ -1,4 +1,4 @@
-"""Build a frozen RauGen PDF Studio for the current operating system."""
+"""Build a frozen raugenPDF app for the current operating system."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGING = ROOT / "packaging"
 DIST = ROOT / "dist"
 RELEASE = DIST / "release"
-APP_NAME = "RauGen PDF Studio"
+APP_NAME = "raugenPDF"
 
 
 def run(command: list[str]) -> None:
@@ -69,7 +69,7 @@ def build_macos() -> Path:
     app = DIST / f"{APP_NAME}.app"
     if not app.exists():
         raise SystemExit(f"Missing app bundle: {app}")
-    dmg = RELEASE / "RauGen-PDF-Studio-macOS.dmg"
+    dmg = RELEASE / "raugenPDF.dmg"
     RELEASE.mkdir(parents=True, exist_ok=True)
     if dmg.exists():
         dmg.unlink()
@@ -100,14 +100,14 @@ def build_windows() -> Path:
     exe = DIST / f"{APP_NAME}.exe"
     if not exe.exists():
         raise SystemExit(f"Missing Windows executable: {exe}")
-    return copy_release(exe, "RauGen-PDF-Studio-Windows.exe")
+    return copy_release(exe, "raugenPDF.exe")
 
 
 def build_linux() -> Path:
     binary = DIST / APP_NAME
     if not binary.exists():
         raise SystemExit(f"Missing Linux binary: {binary}")
-    return copy_release(binary, "RauGen-PDF-Studio-Linux")
+    return copy_release(binary, "raugenPDF-linux")
 
 
 def main() -> int:

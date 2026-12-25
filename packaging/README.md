@@ -1,12 +1,12 @@
-# Packaging the desktop studio
+# Packaging raugenPDF
 
 The packaged apps freeze the Qt studio with PyInstaller. Users run one binary or disk image; they do not install Python or Qt.
 
 | Target | Output | Build host |
 | --- | --- | --- |
-| Linux x86_64 | `dist/release/RauGen-PDF-Studio-Linux` | Linux |
-| Windows x86_64 | `dist/release/RauGen-PDF-Studio-Windows.exe` | Windows, or Linux with Docker and Wine |
-| macOS | `dist/release/RauGen-PDF-Studio-macOS.dmg` | macOS |
+| Linux x86_64 | `dist/release/raugenPDF-linux` | Linux |
+| Windows x86_64 | `dist/release/raugenPDF.exe` | Windows, or Linux with Docker and Wine |
+| macOS | `dist/release/raugenPDF.dmg` | macOS |
 
 Optional LibreOffice, OCRmyPDF, Tesseract, and Ghostscript are not bundled.
 
@@ -42,4 +42,4 @@ On a Mac:
 packaging/build_macos.sh
 ```
 
-The script builds `RauGen PDF Studio.app` and wraps it in a DMG with an Applications link. This Linux workspace cannot run `hdiutil`, so it cannot produce that DMG.
+The script builds `raugenPDF.app` and wraps it in `raugenPDF.dmg` with an Applications link. This Linux workspace cannot run `hdiutil`, so it cannot produce that DMG.
