@@ -111,13 +111,15 @@ def build_linux() -> Path:
 
 
 def main() -> int:
+    system = platform.system()
+    if system == "Darwin":
+        from build_macos_package import main as build_macos_package
+
+        return build_macos_package()
     ensure_icons()
     ensure_windows_icu()
     pyinstaller()
-    system = platform.system()
-    if system == "Darwin":
-        artifact = build_macos()
-    elif system == "Windows":
+    if system == "Windows":
         artifact = build_windows()
     else:
         artifact = build_linux()

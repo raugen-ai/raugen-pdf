@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python3 -m pip install -e ".[pack]"
-python3 packaging/build.py
+if [[ -x .venv/bin/python ]]; then
+  python=.venv/bin/python
+else
+  python=python3
+fi
+"$python" packaging/build_macos_package.py "$@"
