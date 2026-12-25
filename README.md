@@ -1,61 +1,52 @@
 # raugenPDF
 
-Desktop PDF studio in Qt and Python, with the same layout as the RauGen web app: menu bar, toolbar, pages panel, viewer, properties, and status bar.
+raugenPDF is a desktop PDF editor. Open PDFs and images, arrange pages, add marks, and export PDF, images, or Office files.
 
 ![raugenPDF with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
-The screenshots in this repository are captures of the running Linux application. See the [desktop guide](docs/DESKTOP.md) for watermark, layout, export, and search views.
+## Download
 
-## Download and install
+| System | File |
+| --- | --- |
+| Windows | `raugenPDF.exe` |
+| macOS | `raugenPDF.dmg` |
+| Linux | `raugenPDF-linux` |
 
-Packaged builds include Python and Qt. Users do not install those separately.
+On Windows, open `raugenPDF.exe`. On Linux, open `raugenPDF-linux`. On a Mac, open `raugenPDF.dmg` and drag **raugenPDF** to Applications.
 
-| System | File | How to build |
-| --- | --- | --- |
-| Windows x86_64 | `raugenPDF.exe` | `packaging/build_windows_docker.sh` on Linux, or `packaging/build_windows.ps1` on Windows |
-| macOS | `raugenPDF.dmg` | `packaging/build_macos.sh` on a Mac |
-| Linux x86_64 | `raugenPDF-linux` | `.venv/bin/python packaging/build.py` |
+Packaged builds include everything needed to run the editor.
 
-Open the Windows EXE or the Linux binary directly. On a Mac, open the DMG and drag **raugenPDF** to Applications.
+## Features
 
-These are unsigned development builds. The Windows EXE is about 223 MB, which GitHub will not store in the git tree. A Mac DMG has to be built on macOS. See the [packaging guide](packaging/README.md).
+- Open PDFs and images
+- Merge, reorder, rotate, duplicate, and delete pages
+- Insert blank pages
+- Watermark and number pages
+- Add a signature, QR code, or barcode
+- Compare two PDFs
+- Compress and split
+- Export PDF, PNG, JPG, GIF, text, Word, Excel, or PowerPoint
 
-## Run from source
+See the [user guide](docs/DESKTOP.md) for the menus, panels, and export steps.
+
+![Watermark and page-number controls on the Add tab](docs/ui/add.png)
+
+## Optional tools
+
+Some conversions use tools already installed on the computer:
+
+- LibreOffice for Word, Excel, PowerPoint, HTML, and e-books
+- OCRmyPDF and Tesseract for searchable PDFs and PDF/A
+- Ghostscript to keep text when compressing
+
+## Install from source
 
 ```bash
+git clone https://github.com/raugen-ai/raugen-pdf.git
 cd raugen-pdf
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m raugen_pdf
-```
-
-## What it does
-
-Open PDFs and images, merge and reorder pages, rotate, delete, duplicate, insert blanks, watermark, number pages, sign, add a QR code or barcode, compare two PDFs, compress, split, and export PDF, images, GIF, text, Word, Excel, or PowerPoint.
-
-Office, HTML, and e-book conversion uses LibreOffice. OCR and PDF/A use OCRmyPDF and Tesseract. Ghostscript keeps text when compressing.
-
-![Watermark and page-number controls on the Add tab](docs/ui/add.png)
-
-## Optional system tools
-
-- LibreOffice: Word, Excel, PowerPoint, HTML, e-books
-- OCRmyPDF + Tesseract: searchable PDFs and PDF/A
-- Ghostscript: text-preserving compression
-
-## Tests
-
-```bash
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest
-```
-
-## Screenshots
-
-Reproduce the captures with:
-
-```bash
-.venv/bin/python docs/capture_screenshots.py
 ```
 
 ## License
