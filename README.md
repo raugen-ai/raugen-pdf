@@ -1,45 +1,76 @@
 # raugen-pdf
 
-raugen-pdf is a desktop PDF editor. Open PDFs and images, arrange pages, add marks, and export PDF, images, or Office files.
+raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs and images, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents.
 
 ![raugen-pdf with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
 ## Download
 
-| System | File |
-| --- | --- |
-| Windows | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) |
-| Linux | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) |
-| macOS | `raugen-pdf.dmg` |
+| System | Package | How to open |
+| --- | --- | --- |
+| Windows | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) | Open the downloaded file |
+| Linux | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) | Make the file executable, then open it |
+| macOS | `raugen-pdf.dmg` | Open the disk image and drag **raugen-pdf** to Applications |
 
-On Windows, open `raugen-pdf.exe`. On Linux, open `raugen-pdf-linux`. On a Mac, open `raugen-pdf.dmg` and drag **raugen-pdf** to Applications.
+Packaged builds include Python and Qt. The editor runs without a separate Python install.
 
-Packaged builds include everything needed to run the editor.
+On Linux:
 
-## Features
+```bash
+chmod +x raugen-pdf-linux
+./raugen-pdf-linux
+```
 
-- Open PDFs and images
-- Merge, reorder, rotate, duplicate, and delete pages
-- Insert blank pages
-- Watermark and number pages
-- Add a signature, QR code, or barcode
-- Compare two PDFs
-- Compress and split
-- Export PDF, PNG, JPG, GIF, text, Word, Excel, or PowerPoint
+## What you can do
 
-See the [user guide](docs/DESKTOP.md) for the menus, panels, and export steps.
+- Open PDFs, images, text, CSV, HTML, Office files, and e-books
+- Merge several files into one document
+- Reorder, rotate, duplicate, insert, and delete pages
+- Watermark pages and add page numbers
+- Place a signature, QR code, or barcode
+- Set page size, orientation, fit, and margin
+- Compare two PDFs in the viewer
+- Compress, split, repair, crop, redact, protect, and unlock
+- Export PDF, PNG, JPG, WEBP, TIFF, GIF, text, Word, Excel, or PowerPoint
+- Search the extracted text of the open document
+
+See the [user guide](docs/DESKTOP.md) for the workspace, menus, and step-by-step tasks.
 
 ![Watermark and page-number controls on the Add tab](docs/ui/add.png)
 
+## Supported files
+
+| Kind | Formats |
+| --- | --- |
+| PDF | `.pdf` |
+| Images | `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` |
+| Text | `.txt` `.csv` `.html` `.htm` |
+| Office | `.doc` `.docx` `.rtf` `.odt` `.xls` `.xlsx` `.ods` `.ppt` `.pptx` `.odp` |
+| E-books | `.epub` `.mobi` `.azw3` `.djvu` `.pdb` |
+
+Office and e-book files convert to PDF when they open. HTML uses LibreOffice when it is installed.
+
 ## Optional tools
 
-Some conversions use tools already installed on the computer:
+These tools add conversions that the packaged editor does not bundle:
 
-- LibreOffice for Word, Excel, PowerPoint, HTML, and e-books
-- OCRmyPDF and Tesseract for searchable PDFs and PDF/A
-- Ghostscript to keep text when compressing
+| Tool | Used for |
+| --- | --- |
+| LibreOffice | Word, Excel, PowerPoint, HTML, and e-book import |
+| OCRmyPDF and Tesseract | Searchable PDFs and PDF/A |
+| Ghostscript | Compression that keeps selectable text |
+
+Without Ghostscript, compression still writes a PDF by rendering each page as an image.
+
+## Documentation
+
+- [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
+- [Screenshots](docs/ui/README.md) — sample views of the editor
+- [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
 
 ## Install from source
+
+Python 3.11 or later is required.
 
 ```bash
 git clone https://github.com/raugen-ai/raugen-pdf.git
@@ -49,6 +80,8 @@ python3 -m venv .venv
 .venv/bin/python -m raugen_pdf
 ```
 
+On Windows, use `.venv\Scripts\python.exe -m raugen_pdf`.
+
 ## License
 
-Apache-2.0
+Apache-2.0. See [LICENSE](LICENSE).
