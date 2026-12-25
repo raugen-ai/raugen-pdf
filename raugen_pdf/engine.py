@@ -82,9 +82,7 @@ def load_image_pages(path: Path) -> tuple[bytes, list[tuple[float, float]], list
 
 def open_document(path: str | Path, password: str | None = None) -> StudioDocument:
     """Open a PDF, image, text, or CSV file as a document."""
-    doc = StudioDocument()
-    add_path(doc, str(path), password)
-    return doc
+    return Engine.from_path(path, password).document
 
 
 def add_path(doc: StudioDocument, path: str, password: str | None = None, at: int | None = None) -> None:
@@ -670,3 +668,216 @@ def make_signature(text: str, color: str = "#111827") -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
+
+
+class Engine:
+    """Central PDF engine used by the desktop studio and other packages."""
+
+    def __init__(self, document: StudioDocument | None = None) -> None:
+        self.document = document if document is not None else StudioDocument()
+
+    @classmethod
+    def from_path(cls, path: str | Path, password: str | None = None) -> Engine:
+        engine = cls()
+        engine.add_path(path, password)
+        return engine
+
+    @property
+    def pages(self):
+        return self.document.pages
+
+    @property
+    def current(self) -> str | None:
+        return self.document.current
+
+    @property
+    def selected(self) -> list[str]:
+        return self.document.selected
+
+    @property
+    def file_name(self) -> str:
+        return self.document.file_name
+
+    @property
+    def can_undo(self) -> bool:
+        return self.document.can_undo
+
+    @property
+    def can_redo(self) -> bool:
+        return self.document.can_redo
+
+    def add_path(self, path: str | Path, password: str | None = None, at: int | None = None) -> None:
+        add_path(self.document, str(path), password, at)
+
+    def clear(self) -> None:
+        self.document.clear()
+
+    def undo(self) -> None:
+        self.document.undo()
+
+    def redo(self) -> None:
+        self.document.redo()
+
+    def select(self, page_id: str, mode: str = "single") -> None:
+        self.document.select(page_id, mode)
+
+    def select_all(self) -> None:
+        self.document.select_all()
+
+    def deselect(self) -> None:
+        self.document.selected = []
+
+    def set_selection(self, page_ids: list[str]) -> None:
+        ids = [page.id for page in self.document.pages]
+        chosen = [page_id for page_id in page_ids if page_id in ids]
+        if not chosen:
+            return
+        self.document.selected = chosen
+        self.document.current = chosen[-1]
+
+    def rotate(self, degrees: int) -> None:
+        self.document.rotate(degrees)
+
+    def duplicate(self) -> None:
+        self.document.duplicate()
+
+    def remove(self) -> None:
+        self.document.remove()
+
+    def move_by(self, delta: int) -> None:
+        self.document.move_by(delta)
+
+    def move_to(self, dest: int) -> None:
+        self.document.move_to(dest)
+
+    def reverse(self) -> None:
+        self.document.reverse()
+
+    def insert_blank(self) -> None:
+        self.document.insert_blank()
+
+    def reorder(self, page_ids: list[str]) -> None:
+        by_id = {page.id: page for page in self.document.pages}
+        if not page_ids or any(page_id not in by_id for page_id in page_ids):
+            return
+        if [page.id for page in self.document.pages] == page_ids:
+            return
+        self.document.push()
+        self.document.pages = [by_id[page_id] for page_id in page_ids]
+
+    def show_page(self, delta: int):
+        if not self.document.pages:
+            return None
+        current = next((i for i, item in enumerate(self.document.pages) if item.id == self.document.current), 0)
+        current = max(0, min(len(self.document.pages) - 1, current + delta))
+        page = self.document.pages[current]
+        self.document.current = page.id
+        self.document.selected = [page.id]
+        return page
+
+    def page_by_id(self, page_id: str | None):
+        return self.document.page_by_id(page_id)
+
+    def current_page(self):
+        return self.document.page_by_id(self.document.current)
+
+    def display_size(self, page: Page) -> tuple[float, float]:
+        return self.document.display_size(page)
+
+    def set_watermark(self, **fields) -> None:
+        for key, value in fields.items():
+            setattr(self.document.watermark, key, value)
+
+    def set_numbers(self, **fields) -> None:
+        for key, value in fields.items():
+            setattr(self.document.numbers, key, value)
+
+    def set_layout(self, **fields) -> None:
+        for key, value in fields.items():
+            setattr(self.document.layout, key, value)
+
+    def set_compression(self, value: str) -> None:
+        self.document.compression = value
+
+    def set_image_scale(self, value: int) -> None:
+        self.document.image_scale = int(value)
+
+    def place_mark(self, kind: str, png: bytes) -> None:
+        pages = [page.id for page in self.document.targets()] or (
+            [self.document.current] if self.document.current else []
+        )
+        if not pages:
+            raise StudioError("Select a page first.")
+        self.document.push()
+        self.document.marks.append(Mark(new_id(), kind, pages, png=png))
+
+    def add_signature(self, text: str) -> None:
+        self.place_mark("signature", make_signature(text or "Signed"))
+
+    def add_qr(self, text: str) -> None:
+        self.place_mark("qr", make_qr(text or "https://raugen.com"))
+
+    def add_barcode(self, text: str, fmt: str = "code128") -> None:
+        self.place_mark("barcode", make_barcode(text or "RAUGEN", fmt))
+
+    def preview_page(self, page: Page | None = None, scale: float = 1.5) -> Image.Image:
+        target = page or self.current_page()
+        if target is None:
+            raise StudioError("Open a file first.")
+        return preview_page(self.document, target, scale)
+
+    def preview_path(self, path: str | Path, index: int, scale: float = 1.5) -> Image.Image:
+        other = StudioDocument()
+        add_path(other, str(path))
+        if index < 0 or index >= len(other.pages):
+            raise StudioError("That page is not in the comparison file.")
+        return preview_page(other, other.pages[index], scale)
+
+    def extract_text(self) -> str:
+        return extract_text(self.document)
+
+    def export_pdf(self, path: str, selected_only: bool = False) -> None:
+        export_pdf(self.document, path, selected_only)
+
+    def export_images(self, folder: str, fmt: str = "png", selected_only: bool = False) -> list[str]:
+        return export_images(self.document, folder, fmt, selected_only)
+
+    def export_gif(self, path: str, selected_only: bool = False) -> None:
+        export_gif(self.document, path, selected_only)
+
+    def export_text(self, path: str) -> None:
+        export_text(self.document, path)
+
+    def export_word(self, path: str) -> None:
+        export_word(self.document, path)
+
+    def export_excel(self, path: str) -> None:
+        pdf_to_excel(self.document, path)
+
+    def export_pptx(self, path: str) -> None:
+        pdf_to_pptx(self.document, path)
+
+    def split_pages(self, zip_path: str) -> None:
+        split_pages(self.document, zip_path)
+
+    def compress_pdf(self, path: str) -> None:
+        compress_pdf(self.document, path)
+
+    def protect_pdf(self, path: str, password: str) -> None:
+        protect_pdf(self.document, path, password)
+
+    def repair_pdf(self, path: str) -> None:
+        repair_pdf(self.document, path)
+
+    def crop_pages(self, margin: float) -> None:
+        crop_pages(self.document, margin)
+
+    def redact_text(self, query: str) -> int:
+        return redact_text(self.document, query)
+
+    def compare_text(self, right_path: str) -> str:
+        return compare_text(self.document, right_path)
+
+    @staticmethod
+    def unlock_pdf(path: str, password: str, out: str) -> None:
+        unlock_pdf(path, password, out)

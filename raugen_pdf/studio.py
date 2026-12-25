@@ -38,7 +38,8 @@ from PySide6.QtWidgets import (
 )
 
 from raugen_pdf import engine
-from raugen_pdf.model import IMAGE_EXTS, Mark, NeedPassword, StudioDocument, StudioError, new_id
+from raugen_pdf.engine import Engine
+from raugen_pdf.model import NeedPassword, StudioError
 
 STYLE = """
 QMainWindow, QWidget { background: #09090b; color: #e4e4e7; font-size: 12px; }
@@ -151,7 +152,7 @@ class PageViewer(QScrollArea):
 class StudioWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.doc = StudioDocument()
+        self.engine = Engine()
         self.zoom = 1.0
         self.fit_width = True
         self.compare_path: str | None = None
@@ -167,6 +168,10 @@ class StudioWindow(QMainWindow):
         self._build_body()
         self._build_status()
         self.refresh()
+
+    @property
+    def doc(self):
+        return self.engine.document
 
     def _act(self, text: str, slot, shortcut: str | None = None, checkable: bool = False) -> QAction:
         action = QAction(text, self)
@@ -222,8 +227,8 @@ class StudioWindow(QMainWindow):
         page.addSeparator()
         page.addAction(self._act("Move up", lambda: self.move_by(-1), "["))
         page.addAction(self._act("Move down", lambda: self.move_by(1), "]"))
-        page.addAction(self._act("Move to start", lambda: self.doc.move_to(0) or self.refresh()))
-        page.addAction(self._act("Move to end", lambda: self.doc.move_to(len(self.doc.pages)) or self.refresh()))
+        page.addAction(self._act("Move to start", lambda: self.engine.move_to(0) or self.refresh()))
+        page.addAction(self._act("Move to end", lambda: self.engine.move_to(len(self.doc.pages)) or self.refresh()))
         page.addAction(self._act("Reverse order", self.reverse))
         page.addSeparator()
         page.addAction(self._act("Insert blank page", self.insert_blank, "B"))
@@ -529,7 +534,7 @@ class StudioWindow(QMainWindow):
         self.compress_box = QComboBox()
         self.compress_box.addItems(["screen", "ebook", "printer", "prepress", "default"])
         self.compress_box.setCurrentText("ebook")
-        self.compress_box.currentTextChanged.connect(lambda value: setattr(self.doc, "compression", value))
+        self.compress_box.currentTextChanged.connect(self.engine.set_compression)
         compress_btn = QPushButton("Compress PDF")
         compress_btn.clicked.connect(self.export_compressed)
         compare_btn = QPushButton("Compare with a PDF…")
@@ -555,7 +560,7 @@ class StudioWindow(QMainWindow):
         self.scale_box = QComboBox()
         self.scale_box.addItems(["1", "2", "3", "4"])
         self.scale_box.setCurrentText("2")
-        self.scale_box.currentTextChanged.connect(lambda value: setattr(self.doc, "image_scale", int(value)))
+        self.scale_box.currentTextChanged.connect(lambda value: self.engine.set_image_scale(int(value)))
         self._field(export_layout, "Image size", self.scale_box)
         export_layout.addWidget(QLabel("Images"))
         image_row = QHBoxLayout()
@@ -621,7 +626,7 @@ class StudioWindow(QMainWindow):
         )
         cached = self._thumb_cache.get(key)
         if cached is None:
-            cached = engine.preview_page(self.doc, page, scale=0.28)
+            cached = self.engine.preview_page(page, scale=0.28)
             self._thumb_cache[key] = cached
         return cached
 
@@ -666,24 +671,19 @@ class StudioWindow(QMainWindow):
         if self.fit_width:
             scale = max(0.4, (self.viewer.viewport().width() - 80) / max(page.width, 1))
             self.zoom = scale / 1.4
-        image = engine.preview_page(self.doc, page, scale=max(0.4, scale))
+        image = self.engine.preview_page(page, scale=max(0.4, scale))
         if self.compare_path:
-            other = StudioDocument()
             try:
-                engine.add_path(other, self.compare_path)
                 index = self.doc.pages.index(page)
-                if index < len(other.pages):
-                    right = engine.preview_page(other, other.pages[index], scale=max(0.4, scale))
-                    if self.highlight:
-                        image = engine.difference_image(image, right)
-                    else:
-                        canvas = image.convert("RGB")
-                        pair = canvas.copy()
-                        from PIL import Image
-                        pair = Image.new("RGB", (image.width + right.width + 16, max(image.height, right.height)), "#09090b")
-                        pair.paste(image, (0, 0))
-                        pair.paste(right, (image.width + 16, 0))
-                        image = pair
+                right = self.engine.preview_path(self.compare_path, index, scale=max(0.4, scale))
+                if self.highlight:
+                    image = engine.difference_image(image, right)
+                else:
+                    from PIL import Image
+                    pair = Image.new("RGB", (image.width + right.width + 16, max(image.height, right.height)), "#09090b")
+                    pair.paste(image, (0, 0))
+                    pair.paste(right, (image.width + 16, 0))
+                    image = pair
             except Exception as exc:
                 self.notice(str(exc))
         self.viewer.show_image(pixmap_from_image(image), "")
@@ -709,18 +709,14 @@ class StudioWindow(QMainWindow):
         ids = [item.data(Qt.ItemDataRole.UserRole) for item in self.pages.selectedItems()]
         if not ids:
             return
-        self.doc.selected = ids
-        self.doc.current = ids[-1]
+        self.engine.set_selection(ids)
         self._refresh_viewer()
         self._refresh_page_info()
 
     def _pages_reordered(self) -> None:
         ids = [self.pages.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.pages.count())]
-        by_id = {page.id: page for page in self.doc.pages}
-        if ids and all(page_id in by_id for page_id in ids):
-            self.doc.push()
-            self.doc.pages = [by_id[page_id] for page_id in ids]
-            self.refresh()
+        self.engine.reorder(ids)
+        self.refresh()
 
     def _import_chosen(self, index: int) -> None:
         if index <= 0:
@@ -743,7 +739,7 @@ class StudioWindow(QMainWindow):
             password = None
             while True:
                 try:
-                    engine.add_path(self.doc, path, password, at)
+                    self.engine.add_path(path, password, at)
                     break
                 except NeedPassword:
                     password, ok = QInputDialog.getText(self, "Password", f"{Path(path).name} is locked.", QLineEdit.EchoMode.Password)
@@ -759,113 +755,110 @@ class StudioWindow(QMainWindow):
             return
         path, _ = QFileDialog.getSaveFileName(self, "Export PDF", f"{self.doc.file_name}.pdf", "PDF (*.pdf)")
         if path:
-            self._run(lambda: engine.export_pdf(self.doc, path, selected_only) or f"Saved {path}")
+            self._run(lambda: self.engine.export_pdf(path, selected_only) or f"Saved {path}")
 
     def export_compressed(self) -> None:
         if not self.doc.pages:
             return
         path, _ = QFileDialog.getSaveFileName(self, "Compress PDF", f"{self.doc.file_name}-compressed.pdf", "PDF (*.pdf)")
         if path:
-            self._run(lambda: engine.compress_pdf(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.compress_pdf(path) or f"Saved {path}")
 
     def split_pages(self) -> None:
         if not self.doc.pages:
             return
         path, _ = QFileDialog.getSaveFileName(self, "Split pages", f"{self.doc.file_name}-pages.zip", "Zip (*.zip)")
         if path:
-            self._run(lambda: engine.split_pages(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.split_pages(path) or f"Saved {path}")
 
     def export_images(self, fmt: str, selected_only: bool = False) -> None:
         if not self.doc.pages:
             return
         folder = QFileDialog.getExistingDirectory(self, "Export images")
         if folder:
-            self._run(lambda: engine.export_images(self.doc, folder, fmt, selected_only) and f"Saved images to {folder}")
+            self._run(lambda: self.engine.export_images(folder, fmt, selected_only) and f"Saved images to {folder}")
 
     def export_gif(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export GIF", f"{self.doc.file_name}.gif", "GIF (*.gif)")
         if path:
-            self._run(lambda: engine.export_gif(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.export_gif(path) or f"Saved {path}")
 
     def export_text(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export text", f"{self.doc.file_name}.txt", "Text (*.txt)")
         if path:
-            self._run(lambda: engine.export_text(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.export_text(path) or f"Saved {path}")
 
     def export_word(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export Word", f"{self.doc.file_name}.docx", "Word (*.docx)")
         if path:
-            self._run(lambda: engine.export_word(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.export_word(path) or f"Saved {path}")
 
     def export_excel(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export Excel", f"{self.doc.file_name}.xlsx", "Excel (*.xlsx)")
         if path:
-            self._run(lambda: engine.pdf_to_excel(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.export_excel(path) or f"Saved {path}")
 
     def export_pptx(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Export PowerPoint", f"{self.doc.file_name}.pptx", "PowerPoint (*.pptx)")
         if path:
-            self._run(lambda: engine.pdf_to_pptx(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.export_pptx(path) or f"Saved {path}")
 
     def copy_text(self) -> None:
-        QApplication.clipboard().setText(engine.extract_text(self.doc))
+        QApplication.clipboard().setText(self.engine.extract_text())
         self.notice("Copied document text.")
 
     def close_document(self) -> None:
         if self.doc.pages and QMessageBox.question(self, "Close", "Close this document?") != QMessageBox.StandardButton.Yes:
             return
-        self.doc.clear()
+        self.engine.clear()
         self.compare_path = None
         self.refresh()
 
     def undo(self) -> None:
-        self.doc.undo()
+        self.engine.undo()
         self.refresh()
 
     def redo(self) -> None:
-        self.doc.redo()
+        self.engine.redo()
         self.refresh()
 
     def select_all(self) -> None:
-        self.doc.select_all()
+        self.engine.select_all()
         self.refresh()
 
     def deselect(self) -> None:
-        self.doc.selected = []
+        self.engine.deselect()
         self.refresh()
 
     def duplicate(self) -> None:
-        self.doc.duplicate()
+        self.engine.duplicate()
         self.refresh()
 
     def delete_pages(self) -> None:
-        self.doc.remove()
+        self.engine.remove()
         self.refresh()
 
     def rotate(self, degrees: int) -> None:
-        self.doc.rotate(degrees)
+        self.engine.rotate(degrees)
         self.refresh()
 
     def move_by(self, delta: int) -> None:
-        self.doc.move_by(delta)
+        self.engine.move_by(delta)
         self.refresh()
 
     def reverse(self) -> None:
-        self.doc.reverse()
+        self.engine.reverse()
         self.refresh()
 
     def insert_blank(self) -> None:
-        self.doc.insert_blank()
+        self.engine.insert_blank()
         self.refresh()
 
     def show_page(self, delta: int) -> None:
-        if not self.doc.pages:
+        page = self.engine.show_page(delta)
+        if page is None:
             return
-        current = next((i for i, item in enumerate(self.doc.pages) if item.id == self.doc.current), 0)
-        current = max(0, min(len(self.doc.pages) - 1, current + delta))
-        page = self.doc.pages[current]
-        self.doc.current = page.id
-        self.doc.selected = [page.id]
+        current = self.doc.pages.index(page)
         self._refresh_viewer()
         self._refresh_page_info()
         self.pages.blockSignals(True)
@@ -922,63 +915,70 @@ class StudioWindow(QMainWindow):
         )
 
     def _watermark_changed(self) -> None:
-        self.doc.watermark.enabled = self.wm_on.isChecked()
-        self.doc.watermark.text = self.wm_text.text()
-        self.doc.watermark.size = self.wm_size.value()
-        self.doc.watermark.opacity = self.wm_opacity.value() / 100
+        self.engine.set_watermark(
+            enabled=self.wm_on.isChecked(),
+            text=self.wm_text.text(),
+            size=self.wm_size.value(),
+            opacity=self.wm_opacity.value() / 100,
+            diagonal=self.wm_diag.isChecked(),
+        )
         self.wm_size_label.setText(f"Size  {self.wm_size.value()}")
         self.wm_opacity_label.setText(f"Opacity  {self.wm_opacity.value()}%")
-        self.doc.watermark.diagonal = self.wm_diag.isChecked()
         self._refresh_viewer()
 
     def _numbers_changed(self) -> None:
-        self.doc.numbers.enabled = self.num_on.isChecked()
-        self.doc.numbers.position = self.num_pos.currentText()
-        self.doc.numbers.format = self.num_fmt.currentText()
-        self.doc.numbers.start = self.num_start.value()
+        self.engine.set_numbers(
+            enabled=self.num_on.isChecked(),
+            position=self.num_pos.currentText(),
+            format=self.num_fmt.currentText(),
+            start=self.num_start.value(),
+        )
         self._refresh_viewer()
 
     def _layout_changed(self) -> None:
-        self.doc.layout.size = self.size_box.currentText()
-        self.doc.layout.orientation = self.orient_box.currentText()
-        self.doc.layout.fit = self.fit_box.currentText()
-        self.doc.layout.margin = self.margin_box.value()
+        self.engine.set_layout(
+            size=self.size_box.currentText(),
+            orientation=self.orient_box.currentText(),
+            fit=self.fit_box.currentText(),
+            margin=self.margin_box.value(),
+        )
 
     def _pick_color(self) -> None:
         color = QColorDialog.getColor(QColor(self.doc.watermark.color), self)
         if color.isValid():
-            self.doc.watermark.color = color.name()
+            self.engine.set_watermark(color=color.name())
             self._refresh_viewer()
 
     def _pick_watermark_image(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Watermark image", "", "Images (*.png *.jpg *.jpeg *.webp)")
         if path:
-            self.doc.watermark.kind = "image"
-            self.doc.watermark.image_path = path
-            self.doc.watermark.enabled = True
+            self.engine.set_watermark(kind="image", image_path=path, enabled=True)
             self.wm_on.setChecked(True)
             self._refresh_viewer()
 
-    def _place_mark(self, kind: str, png: bytes) -> None:
-        pages = [page.id for page in self.doc.targets()] or ([self.doc.current] if self.doc.current else [])
-        if not pages:
-            self.error("Select a page first.")
+    def add_signature(self) -> None:
+        try:
+            self.engine.add_signature(self.sign_text.text())
+        except StudioError as exc:
+            self.error(str(exc))
             return
-        self.doc.push()
-        self.doc.marks.append(Mark(new_id(), kind, pages, png=png))
         self.refresh()
 
-    def add_signature(self) -> None:
-        self._place_mark("signature", engine.make_signature(self.sign_text.text() or "Signed"))
-
     def add_qr(self) -> None:
-        self._place_mark("qr", engine.make_qr(self.qr_text.text() or "https://raugen.com"))
+        try:
+            self.engine.add_qr(self.qr_text.text())
+        except StudioError as exc:
+            self.error(str(exc))
+            return
+        self.refresh()
 
     def add_barcode(self) -> None:
         try:
-            self._place_mark("barcode", engine.make_barcode(self.bar_text.text() or "RAUGEN"))
+            self.engine.add_barcode(self.bar_text.text())
         except Exception as exc:
             self.error(str(exc))
+            return
+        self.refresh()
 
     def pick_compare(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Compare with", "", "PDF (*.pdf)")
@@ -997,7 +997,7 @@ class StudioWindow(QMainWindow):
             return
         path, _ = QFileDialog.getSaveFileName(self, "Save protected PDF", f"{self.doc.file_name}-locked.pdf", "PDF (*.pdf)")
         if path:
-            self._run(lambda: engine.protect_pdf(self.doc, path, password) or f"Saved {path}")
+            self._run(lambda: self.engine.protect_pdf(path, password) or f"Saved {path}")
 
     def unlock(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Unlock PDF", "", "PDF (*.pdf)")
@@ -1008,30 +1008,30 @@ class StudioWindow(QMainWindow):
             return
         out, _ = QFileDialog.getSaveFileName(self, "Save unlocked PDF", Path(path).stem + "-unlocked.pdf", "PDF (*.pdf)")
         if out:
-            self._run(lambda: engine.unlock_pdf(path, password, out) or f"Saved {out}")
+            self._run(lambda: Engine.unlock_pdf(path, password, out) or f"Saved {out}")
 
     def repair(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Repair PDF", f"{self.doc.file_name}-repaired.pdf", "PDF (*.pdf)")
         if path:
-            self._run(lambda: engine.repair_pdf(self.doc, path) or f"Saved {path}")
+            self._run(lambda: self.engine.repair_pdf(path) or f"Saved {path}")
 
     def redact(self) -> None:
         query, ok = QInputDialog.getText(self, "Redact", "Text to cover")
         if ok and query:
             def work():
-                hits = engine.redact_text(self.doc, query)
+                hits = self.engine.redact_text(query)
                 return f"Redacted {hits} match{'es' if hits != 1 else ''}."
             self._run(work, refresh=True)
 
     def crop(self) -> None:
         margin, ok = QInputDialog.getInt(self, "Crop", "Margin in points", 18, 0, 200)
         if ok:
-            engine.crop_pages(self.doc, margin)
+            self.engine.crop_pages(margin)
             self.refresh()
 
     def search_text(self) -> None:
         query = self.chat_search.text().strip().lower()
-        text = engine.extract_text(self.doc)
+        text = self.engine.extract_text()
         if not query:
             self.chat_view.setPlainText(text)
             return

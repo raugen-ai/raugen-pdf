@@ -98,15 +98,15 @@ pip install git+https://github.com/raugen-ai/raugen-pdf.git
 The import name is `raugen_pdf`. Importing the library does not open the desktop window.
 
 ```python
-from raugen_pdf import extract_text, export_pdf, open_document
+from raugen_pdf import Engine
 
-doc = open_document("report.pdf")
-print(extract_text(doc))
-doc.rotate(90)
-export_pdf(doc, "rotated.pdf")
+pdf = Engine.from_path("report.pdf")
+print(pdf.extract_text())
+pdf.rotate(90)
+pdf.export_pdf("rotated.pdf")
 ```
 
-The [library guide](docs/LIBRARY.md) lists every public function, including merge, export, compress, protect, and redact.
+The [library guide](docs/LIBRARY.md) lists the engine and every public function, including merge, export, compress, protect, and redact.
 
 ## Build a desktop package
 

@@ -14,6 +14,30 @@ pip install -e .
 
 Importing the package does not open the desktop window.
 
+The desktop studio and other packages use the same `Engine`. Create one engine, open files into it, edit pages, and export.
+
+```python
+from raugen_pdf import Engine
+
+pdf = Engine.from_path("report.pdf")
+print(pdf.extract_text())
+pdf.rotate(90)
+pdf.export_pdf("rotated.pdf")
+```
+
+Merge files, then export:
+
+```python
+from raugen_pdf import Engine
+
+pdf = Engine()
+pdf.add_path("a.pdf")
+pdf.add_path("b.pdf")
+pdf.export_pdf("merged.pdf")
+```
+
+The earlier function API still works. `open_document` returns the engine's document, and the module functions take that document.
+
 ```python
 from raugen_pdf import extract_text, export_pdf, open_document
 
@@ -23,23 +47,14 @@ doc.rotate(90)
 export_pdf(doc, "rotated.pdf")
 ```
 
-Merge files, then export:
-
-```python
-from raugen_pdf import StudioDocument, add_path, export_pdf
-
-doc = StudioDocument()
-add_path(doc, "a.pdf")
-add_path(doc, "b.pdf")
-export_pdf(doc, "merged.pdf")
-```
-
 Password-protected files raise `NeedPassword`. Other failures raise `StudioError`.
 
 ## API
 
 | Name | What it does |
 | --- | --- |
+| `Engine` | Central PDF engine. Owns the open document and exposes open, edit, preview, and export |
+| `Engine.from_path(path, password=None)` | Open a file and return an engine |
 | `open_document(path, password=None)` | Open a PDF, image, text, or CSV file and return a `StudioDocument` |
 | `StudioDocument` | In-memory document. Call `rotate(degrees)` to turn the selected pages |
 | `add_path(doc, path, password=None, at=None)` | Add a file to an existing document |

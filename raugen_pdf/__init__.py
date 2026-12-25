@@ -4,6 +4,7 @@ Importing this package does not start the desktop window.
 """
 
 from raugen_pdf.engine import (
+    Engine,
     add_path,
     compress_pdf,
     convert_to_pdf,
@@ -32,6 +33,7 @@ from raugen_pdf.model import NeedPassword, StudioDocument, StudioError
 __version__ = "0.1.0"
 
 __all__ = [
+    "Engine",
     "NeedPassword",
     "StudioDocument",
     "StudioError",

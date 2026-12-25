@@ -4,7 +4,7 @@ from pathlib import Path
 
 from reportlab.pdfgen import canvas
 
-from raugen_pdf import export_pdf, extract_text, open_document
+from raugen_pdf import Engine, export_pdf, extract_text, open_document
 
 
 def test_import_does_not_load_the_desktop_window() -> None:
@@ -12,7 +12,7 @@ def test_import_does_not_load_the_desktop_window() -> None:
         "import sys, raugen_pdf; "
         "assert 'raugen_pdf.studio' not in sys.modules; "
         "assert 'PySide6' not in sys.modules; "
-        "from raugen_pdf import open_document, export_pdf"
+        "from raugen_pdf import Engine, open_document, export_pdf"
     )
     subprocess.check_call([sys.executable, "-c", script])
 
@@ -27,4 +27,18 @@ def test_open_rotate_and_export(tmp_path: Path) -> None:
     doc.rotate(90)
     out = tmp_path / "rotated.pdf"
     export_pdf(doc, str(out))
+    assert out.exists() and out.stat().st_size > 0
+
+
+def test_engine_opens_edits_and_exports(tmp_path: Path) -> None:
+    source = tmp_path / "engine.pdf"
+    page = canvas.Canvas(str(source))
+    page.drawString(72, 720, "Engine")
+    page.save()
+    pdf = Engine.from_path(source)
+    assert "Engine" in pdf.extract_text()
+    pdf.rotate(90)
+    assert pdf.document.pages[0].rotation == 90
+    out = tmp_path / "engine-out.pdf"
+    pdf.export_pdf(str(out))
     assert out.exists() and out.stat().st_size > 0
