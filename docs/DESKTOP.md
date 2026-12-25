@@ -30,7 +30,7 @@ You can also import a specific format from **Convert** or from the toolbar **Imp
 - Word, Excel, PowerPoint
 - E-book
 
-Text and CSV files convert locally. Office and e-book files need LibreOffice. HTML uses LibreOffice when it is available.
+Text and CSV files convert locally. Office files need LibreOffice. HTML uses LibreOffice when it is available. EPUB files are unpacked and converted with LibreOffice. Other e-books need Calibre.
 
 **File → Close document** clears the open pages.
 
@@ -99,7 +99,7 @@ Choose original, A4, A3, A5, Letter, or Legal. Then set orientation, fit, and ma
 
 Choose a compression preset, then click **Compress PDF**. The presets are screen, ebook, printer, prepress, and default.
 
-**File → Export compressed PDF** writes the same compressed file. **Server → Compress on server** keeps selectable text when Ghostscript is installed.
+**File → Export compressed PDF** writes the same compressed file. When Ghostscript is installed, compression keeps selectable text. Without Ghostscript, each page is rendered as an image. **Server → Compress on server** also keeps selectable text when Ghostscript is installed.
 
 ### Compare
 
@@ -147,10 +147,10 @@ Word export writes the extracted text of each page. Excel writes detected tables
 The **Server** menu groups conversion and archive tasks:
 
 - Word, Excel, PowerPoint, or e-book to PDF
-- **Make searchable (OCR)…** writes a searchable PDF and needs OCRmyPDF and Tesseract
+- **Make searchable (OCR)…** writes a searchable PDF and needs OCRmyPDF, Tesseract, and Ghostscript
 - **Compress on server** writes a compressed PDF and keeps text when Ghostscript is installed
 - **Convert to Word** writes a text Word document
-- **Convert to PDF/A…** writes PDF/A and needs OCRmyPDF
+- **Convert to PDF/A…** writes PDF/A and needs OCRmyPDF, Tesseract, and Ghostscript
 
 ## Search
 

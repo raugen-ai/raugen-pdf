@@ -49,7 +49,7 @@ See the [user guide](docs/DESKTOP.md) for the workspace, menus, and step-by-step
 | Office | `.doc` `.docx` `.rtf` `.odt` `.xls` `.xlsx` `.ods` `.ppt` `.pptx` `.odp` |
 | E-books | `.epub` `.mobi` `.azw3` `.djvu` `.pdb` |
 
-Office and e-book files convert to PDF when they open. HTML uses LibreOffice when it is installed.
+Office files convert to PDF with LibreOffice. HTML uses LibreOffice when it is installed. EPUB files are unpacked and converted with LibreOffice. Other e-books convert with Calibre.
 
 ## Optional tools
 
@@ -57,11 +57,12 @@ These tools add conversions that the packaged editor does not bundle:
 
 | Tool | Used for |
 | --- | --- |
-| LibreOffice | Word, Excel, PowerPoint, HTML, and e-book import |
-| OCRmyPDF and Tesseract | Searchable PDFs and PDF/A |
+| LibreOffice | Word, Excel, PowerPoint, HTML, EPUB, and PalmDoc import |
+| Calibre | MOBI, AZW3, DJVU, and other e-book import |
+| OCRmyPDF, Tesseract, and Ghostscript | Searchable PDFs and PDF/A |
 | Ghostscript | Compression that keeps selectable text |
 
-Without Ghostscript, compression still writes a PDF by rendering each page as an image.
+When Ghostscript is installed, **Compress PDF** keeps selectable text. Without Ghostscript, compression still writes a PDF by rendering each page as an image.
 
 ## Documentation
 
