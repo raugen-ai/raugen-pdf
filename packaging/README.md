@@ -6,8 +6,8 @@ Windows and Linux packages freeze the editor with PyInstaller. Mac packages incl
 | --- | --- | --- |
 | Windows | `raugen-pdf.exe` | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) |
 | Linux | `raugen-pdf-linux` | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) |
-| Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` | Built for macOS 15 or newer |
-| Intel Mac | `raugen-pdf-macos-x86_64.dmg` | Built for macOS 15 or newer |
+| Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) |
+| Intel Mac | `raugen-pdf-macos-x86_64.dmg` | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) |
 
 LibreOffice, OCRmyPDF, Tesseract, and Ghostscript are not bundled. Users install those tools when they need Office import, OCR, PDF/A, or text-preserving compression.
 

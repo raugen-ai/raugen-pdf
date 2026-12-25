@@ -10,8 +10,8 @@ raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs and 
 | --- | --- | --- |
 | Windows | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) | Open the downloaded file |
 | Linux | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) | Make the file executable, then open it |
-| Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` | Open the disk image and drag **raugen-pdf** to Applications |
-| Intel Mac | `raugen-pdf-macos-x86_64.dmg` | Open the disk image and drag **raugen-pdf** to Applications |
+| Apple Silicon Mac | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
+| Intel Mac | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 
 Packaged builds include Python and Qt. The editor runs without a separate Python install. The Mac packages require macOS 15 or newer.
 
