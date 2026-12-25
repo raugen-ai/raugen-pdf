@@ -1,6 +1,6 @@
-# raugenPDF screenshots
+# raugen-pdf screenshots
 
-These images show raugenPDF with the sample document [`studio-sample.pdf`](studio-sample.pdf).
+These images show raugen-pdf with the sample document [`studio-sample.pdf`](studio-sample.pdf).
 
 | Screenshot | What it shows |
 | --- | --- |
