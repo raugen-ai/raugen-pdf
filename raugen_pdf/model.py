@@ -105,9 +105,7 @@ PAGE_SIZES = {
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 PDF_EXTS = {".pdf"}
-OFFICE_EXTS = {".doc", ".docx", ".rtf", ".odt", ".xls", ".xlsx", ".ods", ".ppt", ".pptx", ".odp"}
-EBOOK_EXTS = {".azw3", ".djvu", ".epub", ".mobi", ".pdb"}
-TEXT_EXTS = {".txt", ".csv", ".html", ".htm"}
+TEXT_EXTS = {".txt", ".csv"}
 
 
 class StudioDocument:

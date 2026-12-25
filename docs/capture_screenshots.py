@@ -80,7 +80,7 @@ def main() -> None:
     window.tabs.setCurrentIndex(3)
     grab(window, app, "export.png")
     window.tabs.setCurrentIndex(4)
-    window.chat_search.setText("studio")
+    window.chat_search.setText("pages")
     window.search_text()
     grab(window, app, "chat.png")
     window.close()

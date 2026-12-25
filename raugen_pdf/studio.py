@@ -95,11 +95,6 @@ IMPORTS = [
     ("PNG", "Images (*.png)"),
     ("TXT", "Text (*.txt)"),
     ("CSV", "CSV (*.csv)"),
-    ("HTML", "HTML (*.html *.htm)"),
-    ("Word", "Word (*.doc *.docx *.rtf *.odt)"),
-    ("Excel", "Excel (*.xls *.xlsx *.ods)"),
-    ("PowerPoint", "PowerPoint (*.ppt *.pptx *.odp)"),
-    ("E-book", "E-books (*.epub *.mobi *.azw3 *.djvu *.pdb)"),
 ]
 
 
@@ -125,7 +120,7 @@ class PageViewer(QScrollArea):
         super().__init__()
         self.setAcceptDrops(True)
         self.setWidgetResizable(True)
-        self.label = QLabel("Drop PDFs, images, or Office files here\nor click Open")
+        self.label = QLabel("Drop PDFs, images, text, or CSV files here\nor click Open")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.setObjectName("muted")
         self.label.setMinimumSize(480, 360)
@@ -203,7 +198,7 @@ class StudioWindow(QMainWindow):
         bar.setCornerWidget(self.brand, Qt.Corner.TopLeftCorner)
 
         file_menu = bar.addMenu("File")
-        file_menu.addAction(self._act("Open PDFs, images or Office files…", self.open_files, "Ctrl+O"))
+        file_menu.addAction(self._act("Open PDFs, images, text, or CSV…", self.open_files, "Ctrl+O"))
         file_menu.addSeparator()
         file_menu.addAction(self._act("Export PDF", self.export_pdf, "Ctrl+S"))
         file_menu.addAction(self._act("Export selected pages…", lambda: self.export_pdf(True)))
@@ -269,15 +264,8 @@ class StudioWindow(QMainWindow):
         tools.addAction(self._act("Chat with this PDF…", lambda: self.focus_tab(4)))
 
         server = bar.addMenu("Server")
-        server.addAction(self._act("Word to PDF…", lambda: self.open_files("Word (*.doc *.docx *.rtf *.odt)")))
-        server.addAction(self._act("Excel to PDF…", lambda: self.open_files("Excel (*.xls *.xlsx *.ods)")))
-        server.addAction(self._act("PowerPoint to PDF…", lambda: self.open_files("PowerPoint (*.ppt *.pptx *.odp)")))
-        server.addAction(self._act("E-book to PDF…", lambda: self.open_files("E-books (*.epub *.mobi *.azw3 *.djvu *.pdb)")))
-        server.addSeparator()
-        server.addAction(self._act("Make searchable (OCR)…", self.run_ocr))
-        server.addAction(self._act("Compress on server", lambda: self.export_compressed(True)))
+        server.addAction(self._act("Compress", self.export_compressed))
         server.addAction(self._act("Convert to Word", self.export_word))
-        server.addAction(self._act("Convert to PDF/A…", self.run_pdfa))
 
         view = bar.addMenu("View")
         view.addAction(self._act("Zoom in", lambda: self.set_zoom(self.zoom * 1.25), "Ctrl+="))
@@ -652,7 +640,7 @@ class StudioWindow(QMainWindow):
     def _refresh_viewer(self) -> None:
         page = self.doc.page_by_id(self.doc.current)
         if not page:
-            self.viewer.show_image(None, "Drop PDFs, images, or Office files here\nor click Open. Several files merge into one document.")
+            self.viewer.show_image(None, "Drop PDFs, images, text, or CSV files here\nor click Open. Several files merge into one document.")
             return
         scale = self.zoom * 1.4
         if self.fit_width:
@@ -722,7 +710,7 @@ class StudioWindow(QMainWindow):
         self.open_files(filt)
 
     def open_files(self, filt: str | None = None) -> None:
-        filt = filt or "raugen-pdf files (*.pdf *.png *.jpg *.jpeg *.webp *.gif *.bmp *.tif *.tiff *.txt *.csv *.html *.htm *.doc *.docx *.rtf *.odt *.xls *.xlsx *.ods *.ppt *.pptx *.odp *.epub *.mobi *.azw3 *.djvu *.pdb)"
+        filt = filt or "raugen-pdf files (*.pdf *.png *.jpg *.jpeg *.webp *.gif *.bmp *.tif *.tiff *.txt *.csv)"
         paths, _ = QFileDialog.getOpenFileNames(self, "Open", "", filt)
         if paths:
             self.add_paths(paths)
@@ -753,12 +741,12 @@ class StudioWindow(QMainWindow):
         if path:
             self._run(lambda: engine.export_pdf(self.doc, path, selected_only) or f"Saved {path}")
 
-    def export_compressed(self, keep_text: bool = False) -> None:
+    def export_compressed(self) -> None:
         if not self.doc.pages:
             return
         path, _ = QFileDialog.getSaveFileName(self, "Compress PDF", f"{self.doc.file_name}-compressed.pdf", "PDF (*.pdf)")
         if path:
-            self._run(lambda: engine.compress_pdf(self.doc, path, keep_text) or f"Saved {path}")
+            self._run(lambda: engine.compress_pdf(self.doc, path) or f"Saved {path}")
 
     def split_pages(self) -> None:
         if not self.doc.pages:
@@ -1009,16 +997,6 @@ class StudioWindow(QMainWindow):
         if ok:
             engine.crop_pages(self.doc, margin)
             self.refresh()
-
-    def run_ocr(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(self, "OCR PDF", f"{self.doc.file_name}-ocr.pdf", "PDF (*.pdf)")
-        if path:
-            self._run(lambda: engine.run_ocr(self.doc, path) or f"Saved {path}")
-
-    def run_pdfa(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(self, "PDF/A", f"{self.doc.file_name}-pdfa.pdf", "PDF (*.pdf)")
-        if path:
-            self._run(lambda: engine.run_pdfa(self.doc, path) or f"Saved {path}")
 
     def search_text(self) -> None:
         query = self.chat_search.text().strip().lower()

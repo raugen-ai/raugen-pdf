@@ -1,6 +1,6 @@
 # raugen-pdf
 
-raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs and images, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents.
+raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents.
 
 ![raugen-pdf with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
@@ -24,7 +24,7 @@ chmod +x raugen-pdf-linux
 
 ## What you can do
 
-- Open PDFs, images, text, CSV, HTML, Office files, and e-books
+- Open PDFs, images, text, and CSV files
 - Merge several files into one document
 - Reorder, rotate, duplicate, insert, and delete pages
 - Watermark pages and add page numbers
@@ -45,24 +45,9 @@ See the [user guide](docs/DESKTOP.md) for the workspace, menus, and step-by-step
 | --- | --- |
 | PDF | `.pdf` |
 | Images | `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` |
-| Text | `.txt` `.csv` `.html` `.htm` |
-| Office | `.doc` `.docx` `.rtf` `.odt` `.xls` `.xlsx` `.ods` `.ppt` `.pptx` `.odp` |
-| E-books | `.epub` `.mobi` `.azw3` `.djvu` `.pdb` |
+| Text | `.txt` `.csv` |
 
-Office files convert to PDF with LibreOffice. HTML uses LibreOffice when it is installed. EPUB files are unpacked and converted with LibreOffice. Other e-books convert with Calibre.
-
-## Optional tools
-
-These tools add conversions that the packaged editor does not bundle:
-
-| Tool | Used for |
-| --- | --- |
-| LibreOffice | Word, Excel, PowerPoint, HTML, EPUB, and PalmDoc import |
-| Calibre | MOBI, AZW3, DJVU, and other e-book import |
-| OCRmyPDF, Tesseract, and Ghostscript | Searchable PDFs and PDF/A |
-| Ghostscript | Compression that keeps selectable text |
-
-When Ghostscript is installed, **Compress PDF** keeps selectable text. Without Ghostscript, compression still writes a PDF by rendering each page as an image.
+Text and CSV files convert to PDF in the editor. **Compress PDF** writes a smaller PDF by rendering each page as an image.
 
 ## Documentation
 

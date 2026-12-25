@@ -20,17 +20,15 @@ The status bar shows the current page, the number of selected pages, and the num
 
 ## Open a document
 
-1. Choose **File → Open PDFs, images or Office files…**, click **Open** on the toolbar, or drop files on the viewer.
+1. Choose **File → Open PDFs, images, text, or CSV…**, click **Open** on the toolbar, or drop files on the viewer.
 2. Select one or more files. Opening several files merges their pages into one document.
 3. If a PDF is password-protected, enter the password when asked.
 
 You can also import a specific format from **Convert** or from the toolbar **Import to PDF** list:
 
-- JPEG, PNG, TXT, CSV, HTML
-- Word, Excel, PowerPoint
-- E-book
+- JPEG, PNG, TXT, CSV
 
-Text and CSV files convert locally. Office files need LibreOffice. HTML uses LibreOffice when it is available. EPUB files are unpacked and converted with LibreOffice. Other e-books need Calibre.
+Text and CSV files convert to PDF in the editor.
 
 **File → Close document** clears the open pages.
 
@@ -99,7 +97,7 @@ Choose original, A4, A3, A5, Letter, or Legal. Then set **Orientation**, **Fit**
 
 Choose a compression preset, then click **Compress PDF**. The presets are screen, ebook, printer, prepress, and default.
 
-**File → Export compressed PDF** writes the same compressed file. When Ghostscript is installed, compression keeps selectable text. Without Ghostscript, each page is rendered as an image. **Server → Compress on server** also keeps selectable text when Ghostscript is installed.
+**File → Export compressed PDF** writes the same compressed file. Compression renders each page as an image. **Server → Compress** writes the same compressed file.
 
 ### Compare
 
@@ -111,7 +109,7 @@ Choose a compression preset, then click **Compress PDF**. The presets are screen
 
 **Export PDF** on the toolbar, or **File → Export PDF**, writes the current document. **File → Export selected pages…** writes only the selected pages.
 
-![Export tab with image and Office conversion actions](ui/export.png)
+![Export tab with image, split, text, Word, Excel, and PowerPoint actions](ui/export.png)
 
 | Output | Where |
 | --- | --- |
@@ -144,19 +142,16 @@ Word export writes the extracted text of each page. Excel writes detected tables
 
 ## Server
 
-The **Server** menu groups conversion and archive tasks:
+The **Server** menu groups conversion tasks:
 
-- Word, Excel, PowerPoint, or e-book to PDF
-- **Make searchable (OCR)…** writes a searchable PDF and needs OCRmyPDF, Tesseract, and Ghostscript
-- **Compress on server** writes a compressed PDF and keeps text when Ghostscript is installed
+- **Compress** writes a compressed PDF
 - **Convert to Word** writes a text Word document
-- **Convert to PDF/A…** writes PDF/A and needs OCRmyPDF, Tesseract, and Ghostscript
 
 ## Search
 
 Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a word or phrase and press Enter or click **Search**. The tab lists matching lines from the extracted text. An empty search shows the full extracted text.
 
-![Chat tab showing lines that match the search term studio](ui/chat.png)
+![Chat tab showing lines that match the search term pages](ui/chat.png)
 
 ## View
 
