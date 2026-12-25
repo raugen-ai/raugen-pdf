@@ -1,0 +1,8 @@
+# raugen-pdf documentation
+
+| Document | Contents |
+| --- | --- |
+| [User guide](DESKTOP.md) | Workspace, opening files, page editing, marks, export, tools, and shortcuts |
+| [Screenshots](ui/README.md) | Sample views of the editor and the sample PDF used for those views |
+| [Packaging](../packaging/README.md) | Build instructions for the Windows, macOS, and Linux packages |
+| [Product overview](../README.md) | Download, features, supported files, and source install |
