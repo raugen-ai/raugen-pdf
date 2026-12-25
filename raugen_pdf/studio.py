@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import io
 import sys
 import traceback
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QThread, Signal
-from PySide6.QtGui import QAction, QColor, QDragEnterEvent, QDropEvent, QIcon, QKeySequence, QPainter, QPixmap
+from PySide6.QtGui import QAction, QColor, QDragEnterEvent, QDropEvent, QIcon, QImage, QKeySequence, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -75,11 +74,9 @@ QSlider::handle:horizontal { width: 12px; background: #6366f1; margin: -5px 0; b
 """
 
 def pixmap_from_image(image) -> QPixmap:
-    buffer = io.BytesIO()
-    image.convert("RGB").save(buffer, format="PNG")
-    pixmap = QPixmap()
-    pixmap.loadFromData(buffer.getvalue(), "PNG")
-    return pixmap
+    rgb = image.convert("RGB")
+    qimage = QImage(rgb.tobytes(), rgb.width, rgb.height, rgb.width * 3, QImage.Format.Format_RGB888)
+    return QPixmap.fromImage(qimage.copy())
 
 
 def icon_from_image(image) -> QIcon:
@@ -160,6 +157,7 @@ class StudioWindow(QMainWindow):
         self.compare_path: str | None = None
         self.highlight = True
         self.job: JobThread | None = None
+        self._thumb_cache: dict[tuple, object] = {}
         self.setWindowTitle("raugen-pdf")
         self.resize(1360, 860)
         self.setMinimumSize(1100, 700)
@@ -604,6 +602,29 @@ class StudioWindow(QMainWindow):
         self.status.showMessage(text, 8000)
         QMessageBox.warning(self, "raugen-pdf", text)
 
+    def _thumbnail(self, page):
+        watermark = self.doc.watermark
+        numbers = self.doc.numbers
+        key = (
+            page.id,
+            page.rotation,
+            page.source,
+            page.index,
+            watermark.enabled,
+            watermark.text,
+            watermark.opacity,
+            watermark.kind,
+            numbers.enabled,
+            numbers.format,
+            numbers.start,
+            len(self.doc.pages),
+        )
+        cached = self._thumb_cache.get(key)
+        if cached is None:
+            cached = engine.preview_page(self.doc, page, scale=0.28)
+            self._thumb_cache[key] = cached
+        return cached
+
     def refresh(self) -> None:
         count = len(self.doc.pages)
         self.pages_header.setText(f"Pages · {count}" if count else "Pages")
@@ -617,8 +638,7 @@ class StudioWindow(QMainWindow):
             item.setData(Qt.ItemDataRole.UserRole, page.id)
             item.setTextAlignment(Qt.AlignmentFlag.AlignHCenter)
             try:
-                thumb = engine.preview_page(self.doc, page, scale=0.28)
-                item.setIcon(icon_from_image(thumb))
+                item.setIcon(icon_from_image(self._thumbnail(page)))
             except Exception:
                 pass
             self.pages.addItem(item)
@@ -841,21 +861,32 @@ class StudioWindow(QMainWindow):
     def show_page(self, delta: int) -> None:
         if not self.doc.pages:
             return
-        index = next((i for i, page in enumerate(self.doc.pages) if page.id == self.doc.current), 0)
-        index = max(0, min(len(self.doc.pages) - 1, index + delta))
-        page = self.doc.pages[index]
+        current = next((i for i, item in enumerate(self.doc.pages) if item.id == self.doc.current), 0)
+        current = max(0, min(len(self.doc.pages) - 1, current + delta))
+        page = self.doc.pages[current]
         self.doc.current = page.id
         self.doc.selected = [page.id]
-        self.refresh()
+        self._refresh_viewer()
+        self._refresh_page_info()
+        self.pages.blockSignals(True)
+        for row in range(self.pages.count()):
+            item = self.pages.item(row)
+            item.setSelected(item.data(Qt.ItemDataRole.UserRole) == page.id)
+        self.pages.blockSignals(False)
+        position = current + 1
+        files = len({item.source for item in self.doc.pages if item.source})
+        self.status.showMessage(
+            f"Page {position} of {len(self.doc.pages)}    {len(self.doc.selected)} selected    {files} file{'s' if files != 1 else ''}"
+        )
 
     def set_zoom(self, value: float) -> None:
         self.fit_width = False
         self.zoom = max(0.25, min(4.0, value))
-        self.refresh()
+        self._refresh_viewer()
 
     def fit(self) -> None:
         self.fit_width = True
-        self.refresh()
+        self._refresh_viewer()
 
     def toggle_pages(self) -> None:
         visible = not self.pages_panel.isVisible()
