@@ -2,6 +2,8 @@
 
 raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents.
 
+The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-editing-studio) on raugen.com.
+
 ![raugen-pdf with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
 
 ## Download
