@@ -194,3 +194,4 @@ Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a wo
 - [Product overview](../README.md)
 - [Screenshots](ui/README.md)
 - [Packaging](../packaging/README.md)
+- [Python library](LIBRARY.md)
