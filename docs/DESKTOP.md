@@ -1,16 +1,14 @@
-# Using the RauGen PDF Editing Studio
+# Using raugenPDF
 
-The desktop studio uses Qt Widgets. The layout matches the RauGen web studio: menus, toolbar, pages, viewer, and a properties column.
+raugenPDF opens with a menu bar, toolbar, pages panel, viewer, and properties column.
 
-The screenshots below show the Linux application with [`ui/studio-sample.pdf`](ui/studio-sample.pdf). They are full window captures, not mockups. Widget appearance may differ on macOS and Windows. See [screenshot inputs](ui/README.md).
+![raugenPDF with page thumbnails and the current page in the viewer](ui/studio.png)
 
 ## Open and arrange pages
 
 Open files from **File**, the toolbar, or by dropping them on the viewer. Each page appears in the left **Pages** panel. Select a thumbnail to inspect that page. Drag thumbnails to reorder them.
 
 The **Page** tab shows the source file, size, and rotation. Rotate, copy, delete, or export the selected page from that tab.
-
-![Studio window with page thumbnails and the current page in the viewer](ui/studio.png)
 
 ## Add marks
 
@@ -30,8 +28,25 @@ The **Document** tab sets page size, orientation, fit, margin, and compression. 
 
 ![Export tab with image and Office conversion actions](ui/export.png)
 
-## Search extracted text
+## Search
 
-The **Chat** tab searches the extracted text of the open document. It lists matching lines; it does not call a remote model.
+The **Chat** tab searches the extracted text of the open document and lists matching lines.
 
 ![Chat tab showing lines that match the search term studio](ui/chat.png)
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+O | Open |
+| Ctrl+S | Export PDF |
+| Ctrl+Z | Undo |
+| Ctrl+Shift+Z | Redo |
+| Ctrl+A | Select all pages |
+| Ctrl+D | Duplicate pages |
+| Del | Delete pages |
+| R | Rotate right |
+| Shift+R | Rotate left |
+| [ / ] | Move pages |
+| B | Insert blank page |
+| Ctrl+0 | Fit width |
