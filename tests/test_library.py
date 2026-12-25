@@ -11,7 +11,7 @@ def test_import_does_not_load_the_desktop_window() -> None:
     script = (
         "import sys, raugen_pdf; "
         "assert 'raugen_pdf.studio' not in sys.modules; "
-        "assert 'PySide6' not in sys.modules; "
+        "assert 'raugen_pdf.server' not in sys.modules; "
         "from raugen_pdf import Engine, open_document, export_pdf"
     )
     subprocess.check_call([sys.executable, "-c", script])

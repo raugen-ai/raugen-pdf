@@ -1,10 +1,9 @@
 [project]
 name = "raugen-pdf"
 version = "0.1.0"
-description = "raugen-pdf desktop editor and PDF library"
+description = "raugen-pdf local studio and PDF library"
 requires-python = ">=3.11"
 dependencies = [
-  "PySide6>=6.10",
   "pypdf[crypto]>=5",
   "pypdfium2>=4",
   "pillow>=10",
@@ -30,6 +29,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["raugen_pdf*"]
+
+[tool.setuptools.package-data]
+raugen_pdf = ["web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

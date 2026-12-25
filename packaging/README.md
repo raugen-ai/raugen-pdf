@@ -1,6 +1,6 @@
 # Packaging raugen-pdf
 
-Windows and Linux packages freeze the editor with PyInstaller. Mac packages include a private CPython runtime and the editor's Python libraries. Each package includes Python and Qt, so users can open it without installing those separately.
+Windows and Linux packages freeze the editor with PyInstaller. Mac packages include a private CPython runtime and the editor's Python libraries. Each package includes Python, so users can open it without installing Python separately.
 
 | System | Package | Download |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Windows and Linux packages freeze the editor with PyInstaller. Mac packages incl
 | Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) |
 | Intel Mac | `raugen-pdf-macos-x86_64.dmg` | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) |
 
-The packages include the editor, Python, and Qt. They open PDFs, images, text, and CSV files without extra conversion tools.
+The packages include the editor and Python. They open PDFs, images, text, and CSV files without extra conversion tools.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ On Linux, with Docker:
 packaging/build_windows_docker.sh
 ```
 
-The Windows build writes `dist/release/raugen-pdf.exe`. It also downloads the ICU libraries Qt needs on Windows and stores them in `packaging/windows-icu/`.
+The Windows build writes `dist/release/raugen-pdf.exe`.
 
 ## macOS
 

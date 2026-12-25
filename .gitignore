@@ -1,4 +1,7 @@
 .venv/
+studio/node_modules/
+studio/.next/
+studio/out/
 __pycache__/
 *.py[cod]
 .pytest_cache/

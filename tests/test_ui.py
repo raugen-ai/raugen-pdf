@@ -1,84 +1,38 @@
-import os
+from pathlib import Path
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from reportlab.pdfgen import canvas
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QLabel
-
-from raugen_pdf.studio import STYLE, StudioWindow
+from raugen_pdf.server import StudioApp
 
 
-def test_studio_window_layout() -> None:
-    app = QApplication.instance() or QApplication([])
-    app.setStyleSheet(STYLE)
-    window = StudioWindow()
-    assert window.windowTitle() == "raugen-pdf"
-    menus = [action.text() for action in window.menuBar().actions()]
-    assert menus == ["File", "Edit", "Page", "Convert", "Tools", "Server", "View", "Help"]
-    brand = window.menuBar().cornerWidget(Qt.Corner.TopLeftCorner)
-    assert brand is window.brand
-    brand_label = next(label for label in brand.findChildren(QLabel) if label.text() == "raugen-pdf")
-    assert brand.width() >= brand_label.sizeHint().width()
-    assert window.pages_panel.width() == 176
-    assert window.pages_header.text() == "Pages"
-    assert window.tabs.count() == 5
-    assert [window.tabs.tabText(i) for i in range(5)] == ["Page", "Add", "Document", "Export", "Chat"]
-    window.close()
-
-
-def test_selected_page_thumbnail_stays_readable(tmp_path) -> None:
-    from reportlab.pdfgen import canvas
-
-    from raugen_pdf import engine
-
-    source = tmp_path / "page.pdf"
-    pdf = canvas.Canvas(str(source))
-    pdf.setFillColorRGB(0.95, 0.95, 0.97)
-    pdf.rect(0, 0, 595, 842, fill=1, stroke=0)
-    pdf.drawString(72, 720, "Thumb")
+def _pdf(path: Path, text: str, pages: int = 1) -> Path:
+    pdf = canvas.Canvas(str(path))
+    for index in range(pages):
+        pdf.drawString(72, 720, f"{text} {index + 1}")
+        pdf.showPage()
     pdf.save()
-
-    app = QApplication.instance() or QApplication([])
-    app.setStyleSheet(STYLE)
-    window = StudioWindow()
-    window.resize(1280, 820)
-    window.show()
-    engine.add_path(window.doc, str(source))
-    window.refresh()
-    app.processEvents()
-    item = window.pages.item(0)
-    item.setSelected(True)
-    app.processEvents()
-    viewer = window.viewer.label.pixmap()
-    assert viewer is not None and viewer.height() > 200
-    assert window.viewer.verticalScrollBar().value() == 0
-    grab = window.pages.grab().toImage()
-    rect = window.pages.visualItemRect(item)
-    sample = grab.pixelColor(rect.x() + 24, rect.y() + 40)
-    assert sample.lightness() > 180
-    window.close()
+    return path
 
 
-def test_previous_and_next_page(tmp_path) -> None:
-    from reportlab.pdfgen import canvas
+def test_studio_opens_rotates_and_previews(tmp_path: Path) -> None:
+    source = _pdf(tmp_path / "pages.pdf", "Studio", 2)
+    app = StudioApp()
+    state = app.open_files([(source.name, source.read_bytes())], None, False)
+    assert len(state["pages"]) == 2
+    assert state["file_name"] == "pages"
+    first = state["pages"][0]["id"]
+    app.action({"op": "select", "id": first})
+    rotated = app.action({"op": "rotate", "degrees": 90})
+    assert rotated["pages"][0]["rotation"] == 90
+    preview = app.preview(first, 0.4)
+    assert preview.startswith(b"\x89PNG")
+    exported, mime = app.export_file("pdf")
+    assert mime == "application/pdf"
+    assert exported.exists() and exported.stat().st_size > 0
 
-    from raugen_pdf import engine
 
-    source = tmp_path / "pages.pdf"
-    pdf = canvas.Canvas(str(source))
-    pdf.drawString(72, 720, "One")
-    pdf.showPage()
-    pdf.drawString(72, 720, "Two")
-    pdf.save()
-
-    app = QApplication.instance() or QApplication([])
-    app.setStyleSheet(STYLE)
-    window = StudioWindow()
-    engine.add_path(window.doc, str(source))
-    window.refresh()
-    first = window.doc.current
-    window.show_page(1)
-    assert window.doc.current != first
-    window.show_page(-1)
-    assert window.doc.current == first
-    window.close()
+def test_studio_search_text(tmp_path: Path) -> None:
+    source = _pdf(tmp_path / "note.pdf", "FindMe", 1)
+    app = StudioApp()
+    app.open_files([(source.name, source.read_bytes())], None, False)
+    assert "FindMe" in app.engine.extract_text()

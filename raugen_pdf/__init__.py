@@ -1,6 +1,6 @@
-"""raugen-pdf desktop editor and PDF library.
+"""raugen-pdf local studio and PDF library.
 
-Importing this package does not start the desktop window.
+Importing this package does not start the studio.
 """
 
 from raugen_pdf.engine import (

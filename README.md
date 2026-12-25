@@ -1,6 +1,6 @@
 # raugen-pdf
 
-raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents. The same package can also be imported from another Python program.
+raugen-pdf is a local PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents. The studio opens in your browser and keeps files on this device. The same package can also be imported from another Python program.
 
 The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-editing-studio) on raugen.com.
 
@@ -15,7 +15,7 @@ The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-e
 | Apple Silicon Mac | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 | Intel Mac | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 
-Packaged builds include Python and Qt. The editor runs without a separate Python install. The Mac packages require macOS 15 or newer. Files stay on this device.
+The published packages are the current desktop downloads. They include Python and open without a separate install. The Mac packages require macOS 15 or newer. Files stay on this device. Running from source opens the local studio in your browser.
 
 On Linux:
 
@@ -37,7 +37,7 @@ chmod +x raugen-pdf-linux
 - Export PDF, PNG, JPG, WEBP, TIFF, GIF, text, Word, Excel, or PowerPoint
 - Search the extracted text of the open document
 
-See the [user guide](docs/DESKTOP.md) for the workspace, menus, and step-by-step tasks.
+See the [user guide](docs/DESKTOP.md) for the workspace and step-by-step tasks.
 
 ![Watermark and page-number controls on the Add tab](docs/ui/add.png)
 
@@ -54,7 +54,8 @@ Text and CSV files convert to PDF in the editor. **Compress PDF** writes a small
 
 - Windows, macOS, or Linux
 - Python 3.11 or later, when running from source or using the library
-- No separate Python install for the packaged desktop builds
+- A browser, when running the studio from source
+- No separate Python install for the published desktop packages
 
 ## Install from source
 
@@ -95,7 +96,7 @@ Install the package in the environment that will import it:
 pip install git+https://github.com/raugen-ai/raugen-pdf.git
 ```
 
-The import name is `raugen_pdf`. Importing the library does not open the desktop window.
+The import name is `raugen_pdf`. Importing the library does not start the studio.
 
 ```python
 from raugen_pdf import Engine
@@ -110,12 +111,12 @@ The [library guide](docs/LIBRARY.md) lists the engine and every public function,
 
 ## Build a desktop package
 
-The [packaging guide](packaging/README.md) builds `raugen-pdf.exe`, `raugen-pdf-linux`, and the two Mac disk images. Each package includes the editor, Python, and Qt.
+The [packaging guide](packaging/README.md) builds `raugen-pdf.exe`, `raugen-pdf-linux`, and the two Mac disk images. Each package includes the editor and Python.
 
 ## Documentation
 
 - [Documentation index](docs/README.md) — all raugen-pdf documents
-- [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
+- [User guide](docs/DESKTOP.md) — workspace, editing, conversion, and shortcuts
 - [Python library](docs/LIBRARY.md) — install, examples, and the public API
 - [Screenshots](docs/ui/README.md) — sample views of the editor
 - [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages

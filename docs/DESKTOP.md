@@ -6,21 +6,22 @@ This guide describes the raugen-pdf workspace and the tasks you can complete in 
 
 ## Workspace
 
-The window has five areas:
+Start the studio with `python -m raugen_pdf`. It opens at [http://127.0.0.1:8771/](http://127.0.0.1:8771/).
+
+The workspace has five areas:
 
 | Area | Purpose |
 | --- | --- |
-| Menu bar | File, Edit, Page, Convert, Tools, Server, View, and Help |
-| Toolbar | Open, import, blank page, undo, redo, rotate, delete, previous or next page, zoom, and Export PDF |
+| Toolbar | Open, insert, blank page, undo, redo, rotate, delete, previous or next page, zoom, and Export PDF |
 | Pages | Thumbnails for every page in the open document |
 | Viewer | The current page, or a comparison of two PDFs |
-| Properties | Page, Add, Document, Export, and Chat tabs |
+| Inspector | Page, Add, Document, Export, and Chat tabs |
 
 The status bar shows the current page, the number of selected pages, and the number of source files.
 
 ## Open a document
 
-1. Choose **File → Open PDFs, images, text, or CSV…**, click **Open** on the toolbar, or drop files on the viewer.
+1. Click **Open** on the toolbar, or drop files on the viewer.
 2. Select one or more files. Opening several files merges their pages into one document.
 3. If a PDF is password-protected, enter the password when asked.
 
@@ -140,16 +141,9 @@ Word export writes the extracted text of each page. Excel writes detected tables
 | Crop pages… | Asks for a margin in points and updates the page size |
 | Chat with this PDF… | Opens the Chat tab |
 
-## Server
-
-The **Server** menu groups conversion tasks:
-
-- **Compress** writes a compressed PDF
-- **Convert to Word** writes a text Word document
-
 ## Search
 
-Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a word or phrase and press Enter or click **Search**. The tab lists matching lines from the extracted text. An empty search shows the full extracted text.
+Open the **Chat** tab. Enter a word or phrase. The tab lists matching lines from the extracted text. An empty search shows the full extracted text.
 
 ![Chat tab showing lines that match the search term pages](ui/chat.png)
 
@@ -157,11 +151,7 @@ Open the **Chat** tab, or choose **Tools → Chat with this PDF…**. Enter a wo
 
 | Action | Where |
 | --- | --- |
-| Zoom in or out | **View** menu or toolbar **+** / **−** |
-| Fit width | **View → Fit width** or toolbar **Fit** |
-| Actual size | **View → Actual size** |
-| Show or hide the Pages panel | **View → Pages panel** or toolbar **Pages** |
-| Show or hide the Properties panel | **View → Properties panel** or toolbar **Properties** |
+| Zoom in or out | Toolbar **+** / **−** |
 
 ## Keyboard shortcuts
 
