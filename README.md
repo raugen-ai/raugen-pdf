@@ -1,6 +1,6 @@
 # raugen-pdf
 
-raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents.
+raugen-pdf is a desktop PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents. The same package can also be imported from another Python program.
 
 The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-editing-studio) on raugen.com.
 
@@ -15,7 +15,7 @@ The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-e
 | Apple Silicon Mac | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 | Intel Mac | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 
-Packaged builds include Python and Qt. The editor runs without a separate Python install. The Mac packages require macOS 15 or newer.
+Packaged builds include Python and Qt. The editor runs without a separate Python install. The Mac packages require macOS 15 or newer. Files stay on this device.
 
 On Linux:
 
@@ -24,7 +24,7 @@ chmod +x raugen-pdf-linux
 ./raugen-pdf-linux
 ```
 
-## What you can do
+## Features
 
 - Open PDFs, images, text, and CSV files
 - Merge several files into one document
@@ -45,44 +45,80 @@ See the [user guide](docs/DESKTOP.md) for the workspace, menus, and step-by-step
 
 | Kind | Formats |
 | --- | --- |
-| PDF | `.pdf` |
-| Images | `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` |
-| Text | `.txt` `.csv` |
+| Open | `.pdf` `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` `.txt` `.csv` |
+| Export | `.pdf` `.png` `.jpg` `.webp` `.tiff` `.gif` `.txt` `.docx` `.xlsx` `.pptx` |
 
 Text and CSV files convert to PDF in the editor. **Compress PDF** writes a smaller PDF by rendering each page as an image.
 
-## Documentation
+## Requirements
 
-- [Documentation index](docs/README.md) — all raugen-pdf documents
-- [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
-- [Screenshots](docs/ui/README.md) — sample views of the editor
-- [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
-- [Python library](docs/LIBRARY.md) — call the editor from another Python package
+- Windows, macOS, or Linux
+- Python 3.11 or later, when running from source or using the library
+- No separate Python install for the packaged desktop builds
 
 ## Install from source
 
-Python 3.11 or later is required.
+Linux and macOS:
 
 ```bash
 git clone https://github.com/raugen-ai/raugen-pdf.git
 cd raugen-pdf
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e .
 .venv/bin/python -m raugen_pdf
 ```
 
-On Linux and macOS, `make install` and `make run` do the same from the repository root.
+Windows:
 
-Other Python packages can import the installed library. See [Use raugen-pdf from Python](docs/LIBRARY.md).
-
-```python
-from raugen_pdf import extract_text, open_document
-
-print(extract_text(open_document("report.pdf")))
+```powershell
+git clone https://github.com/raugen-ai/raugen-pdf.git
+cd raugen-pdf
+py -3 -m venv .venv
+.venv\Scripts\pip install -e .
+.venv\Scripts\python.exe -m raugen_pdf
 ```
 
-On Windows, use `.venv\Scripts\python.exe -m raugen_pdf`.
+On Linux and macOS, the Makefile runs the same steps from the repository root:
+
+```bash
+make install
+make run
+```
+
+`make test` runs the test suite. `make package` builds the desktop package for the current system.
+
+## Use from Python
+
+Install the package in the environment that will import it:
+
+```bash
+pip install git+https://github.com/raugen-ai/raugen-pdf.git
+```
+
+The import name is `raugen_pdf`. Importing the library does not open the desktop window.
+
+```python
+from raugen_pdf import extract_text, export_pdf, open_document
+
+doc = open_document("report.pdf")
+print(extract_text(doc))
+doc.rotate(90)
+export_pdf(doc, "rotated.pdf")
+```
+
+The [library guide](docs/LIBRARY.md) lists every public function, including merge, export, compress, protect, and redact.
+
+## Build a desktop package
+
+The [packaging guide](packaging/README.md) builds `raugen-pdf.exe`, `raugen-pdf-linux`, and the two Mac disk images. Each package includes the editor, Python, and Qt.
+
+## Documentation
+
+- [Documentation index](docs/README.md) — all raugen-pdf documents
+- [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
+- [Python library](docs/LIBRARY.md) — install, examples, and the public API
+- [Screenshots](docs/ui/README.md) — sample views of the editor
+- [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
 
 ## License
 
