@@ -57,6 +57,7 @@ Text and CSV files convert to PDF in the editor. **Compress PDF** writes a small
 - [User guide](docs/DESKTOP.md) — workspace, menus, editing, conversion, and shortcuts
 - [Screenshots](docs/ui/README.md) — sample views of the editor
 - [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
+- [Python library](docs/LIBRARY.md) — call the editor from another Python package
 
 ## Install from source
 
@@ -67,10 +68,19 @@ git clone https://github.com/raugen-ai/raugen-pdf.git
 cd raugen-pdf
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -e .
 .venv/bin/python -m raugen_pdf
 ```
 
 On Linux and macOS, `make install` and `make run` do the same from the repository root.
+
+Other Python packages can import the installed library. See [Use raugen-pdf from Python](docs/LIBRARY.md).
+
+```python
+from raugen_pdf import extract_text, open_document
+
+print(extract_text(open_document("report.pdf")))
+```
 
 On Windows, use `.venv\Scripts\python.exe -m raugen_pdf`.
 

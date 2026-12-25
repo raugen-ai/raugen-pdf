@@ -80,6 +80,13 @@ def load_image_pages(path: Path) -> tuple[bytes, list[tuple[float, float]], list
     return path.read_bytes(), sizes, frames
 
 
+def open_document(path: str | Path, password: str | None = None) -> StudioDocument:
+    """Open a PDF, image, text, or CSV file as a document."""
+    doc = StudioDocument()
+    add_path(doc, str(path), password)
+    return doc
+
+
 def add_path(doc: StudioDocument, path: str, password: str | None = None, at: int | None = None) -> None:
     file_path = Path(path)
     ext = file_path.suffix.lower()
