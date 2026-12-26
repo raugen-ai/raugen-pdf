@@ -16,6 +16,7 @@ import {
 } from "./workspace";
 
 type Page = {
+  bookmark: string;
   id: string;
   index: number;
   width: number;
@@ -31,6 +32,7 @@ type State = {
   current: string | null;
   selected: string[];
   pages: Page[];
+  marks: { id: string; kind: string; url: string; count: number; x: number; y: number; width: number }[];
   sources: number;
   watermark: {
     enabled: boolean;
@@ -61,6 +63,7 @@ const empty: State = {
   current: null,
   selected: [],
   pages: [],
+  marks: [],
   sources: 0,
   watermark: {
     enabled: false,
@@ -615,10 +618,105 @@ export default function Page() {
                   <button onClick={() => act({ op: "move_by", delta: 1 })}>Move down</button>
                   <button onClick={() => act({ op: "reverse" })}>Reverse</button>
                 </div>
+                <h2>Bookmarks</h2>
+                {current && (
+                  <form
+                    key={current.id + current.bookmark}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void act({ op: "bookmark", title: new FormData(e.currentTarget).get("title") });
+                    }}
+                  >
+                    <label className="field">
+                      <span>Page bookmark</span>
+                      <input
+                        name="title"
+                        maxLength={160}
+                        defaultValue={current.bookmark}
+                        placeholder="Section title"
+                      />
+                    </label>
+                    <div className="row">
+                      <button>Set bookmark</button>
+                      {current.bookmark && (
+                        <button type="button" onClick={() => act({ op: "bookmark", title: "" })}>
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                )}
+                {state.pages.map(
+                  (p, i) =>
+                    p.bookmark && (
+                      <button className="item" key={p.id} onClick={() => act({ op: "select", id: p.id })}>
+                        <span>{p.bookmark}</span>
+                        <small>{i + 1}</small>
+                      </button>
+                    ),
+                )}
               </>
             )}
             {tab === "add" && (
               <>
+                <h2>Web link</h2>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void act({ op: "link", url: new FormData(e.currentTarget).get("url") });
+                  }}
+                >
+                  <label className="field">
+                    <span>Destination URL</span>
+                    <input name="url" type="url" required placeholder="https://example.com" />
+                  </label>
+                  <div className="row">
+                    <button disabled={!current}>Add link</button>
+                  </div>
+                </form>
+                {!!state.marks.length && <h2>Page annotations</h2>}
+                {state.marks.map((m) => (
+                  <form
+                    key={`${m.id}-${m.x}-${m.y}-${m.width}`}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const data = new FormData(e.currentTarget);
+                      void act({
+                        op: "edit_mark",
+                        id: m.id,
+                        x: Number(data.get("x")) / 100,
+                        y: Number(data.get("y")) / 100,
+                        width: Number(data.get("width")) / 100,
+                      });
+                    }}
+                  >
+                    <p style={{ overflowWrap: "anywhere" }}>
+                      {m.url || m.kind} · {m.count} {m.count === 1 ? "page" : "pages"}
+                    </p>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 5 }}>
+                      {(["x", "y", "width"] as const).map((field, i) => (
+                        <label className="field" key={field}>
+                          <span>{["X", "Y", "Width"][i]} %</span>
+                          <input
+                            type="number"
+                            name={field}
+                            min={i === 2 ? 1 : 0}
+                            max="100"
+                            step="any"
+                            required
+                            defaultValue={Number((m[field] * 100).toFixed(3))}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="row">
+                      <button>Apply</button>
+                      <button type="button" onClick={() => act({ op: "remove_mark", id: m.id })}>
+                        Remove annotation
+                      </button>
+                    </div>
+                  </form>
+                ))}
                 <h2>Watermark</h2>
                 <label className="field">
                   <span>Text</span>

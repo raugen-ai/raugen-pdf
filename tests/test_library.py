@@ -68,3 +68,31 @@ def test_export_ordered_ranges_and_reject_invalid_pages(tmp_path):
             engine.export_pdf(str(out), page_range=invalid)
     with pytest.raises(StudioError):
         engine.export_pdf(str(out), selected_only=True, page_range="1")
+
+
+def test_outline_and_clickable_marks_follow_range(tmp_path):
+    from pypdf import PdfReader
+    import pytest
+    from raugen_pdf import StudioError
+
+    doc = Engine()
+    doc.insert_blank()
+    doc.set_bookmark("Introduction")
+    link = doc.add_link("https://example.com/read")
+    doc.edit_mark(link, x=.4, y=.3, width=.2)
+    doc.insert_blank()
+    doc.set_bookmark("Appendix")
+    out = tmp_path / "links.pdf"
+    doc.export_pdf(str(out), page_range="2,1,1")
+    reader = PdfReader(out)
+    assert [entry.title for entry in reader.outline] == ["Appendix", "Introduction", "Introduction"]
+    assert not reader.pages[0].get("/Annots")
+    for page in reader.pages[1:]:
+        assert page["/Annots"][0].get_object()["/A"]["/URI"] == "https://example.com/read"
+    doc.remove_mark(link)
+    assert not doc.document.marks
+    doc.undo()
+    assert doc.document.marks[0].x == .4
+    for url in ("file:///etc", "javascript:foo", "https://", "http://a:b@abc.com"):
+        with pytest.raises(StudioError):
+            doc.add_link(url)

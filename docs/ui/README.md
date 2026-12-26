@@ -43,3 +43,7 @@ NODE_PATH="$PWD/.venv/capture/node_modules" node docs/capture_screenshots.cjs 88
 ```
 
 These commands use a POSIX shell. Set `CHROMIUM_PATH` to use an existing Chromium executable. Review the five PNGs before committing. Stop the dedicated session with **Ctrl+C**.
+
+## Add bookmarks and links
+
+![Add bookmarks and links](annotations.png)

@@ -9,6 +9,8 @@ import re
 import tempfile
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
+from pypdf.annotations import Link
 
 import pypdfium2 as pdfium
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
@@ -374,6 +376,17 @@ def export_pdf(doc: StudioDocument, path: str, selected_only: bool = False, *, p
         overlay = _stamp_overlay(page_w, page_h, doc, page, position, total)
         if overlay:
             writer.pages[-1].merge_page(PdfReader(io.BytesIO(overlay)).pages[0])
+        if page.bookmark:
+            writer.add_outline_item(title=page.bookmark, page_number=position)
+        for mark in doc.marks:
+            if mark.url and page.id in mark.pages:
+                with Image.open(io.BytesIO(mark.png)) as badge:
+                    w = mark.width * page_w
+                    h = badge.height * w / badge.width
+                cx, cy = mark.x * page_w, (1 - mark.y) * page_h
+                writer.add_annotation(position, Link(
+                    rect=(cx - w/2, cy - h/2, cx + w/2, cy + h/2), url=mark.url,
+                ))
     with open(path, "wb") as handle:
         writer.write(handle)
 
@@ -827,6 +840,58 @@ class Engine:
 
     def set_image_scale(self, value: int) -> None:
         self.document.image_scale = int(value)
+
+    def set_bookmark(self, title: str) -> None:
+        """Set or clear the current page's outline entry."""
+        page = self.current_page()
+        if page is None:
+            raise StudioError("Open a page first.")
+        if not isinstance(title, str) or len(title) > 160 or not title.isprintable() and title:
+            raise StudioError("Use a single line of up to 160 characters.")
+        if page.bookmark != title.strip():
+            self.document.push()
+            page.bookmark = title.strip()
+
+    def add_link(self, url: str) -> str:
+        """Add a clickable host badge to the target pages."""
+        try:
+            parsed = urlsplit(url)
+            host = parsed.hostname
+            valid = (parsed.scheme in {"http", "https"} and host and not parsed.username
+                     and not parsed.password and url.isascii() and url.isprintable()
+                     and " " not in url and "\\" not in url and len(url) <= 2048)
+            if not valid or parsed.port == 0:
+                raise ValueError
+        except (ValueError, TypeError, AttributeError):
+            raise StudioError("Enter a complete HTTP or HTTPS URL without credentials.") from None
+        label = host if len(host) <= 42 else host[:39] + "..."
+        font = _font(28)
+        badge = Image.new("RGBA", (int(font.getlength(label)) + 36, 56), "#185ca4")
+        ImageDraw.Draw(badge).text((18, 28), label, font=font, fill="white", anchor="lm")
+        png = io.BytesIO()
+        badge.save(png, "PNG")
+        self.place_mark("link", png.getvalue())
+        mark = self.document.marks[-1]
+        mark.url, mark.x, mark.y = url, .22, .86
+        return mark.id
+
+    def edit_mark(self, mark_id: str, *, x: float, y: float, width: float) -> None:
+        mark = self._mark(mark_id)
+        if any(type(n) not in (int, float) or not 0 <= n <= 1 for n in (x, y, width)) or width == 0:
+            raise StudioError("Use page fractions from 0 to 1 and a positive width.")
+        self.document.push()
+        mark.x, mark.y, mark.width = x, y, width
+
+    def remove_mark(self, mark_id: str) -> None:
+        mark = self._mark(mark_id)
+        self.document.push()
+        self.document.marks.remove(mark)
+
+    def _mark(self, mark_id: str) -> Mark:
+        for mark in self.document.marks:
+            if mark.id == mark_id:
+                return mark
+        raise StudioError("Choose an existing studio annotation.")
 
     def place_mark(self, kind: str, png: bytes) -> None:
         pages = [page.id for page in self.document.targets()] or (

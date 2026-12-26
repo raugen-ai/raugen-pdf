@@ -45,6 +45,7 @@ def _page_state(engine: Engine) -> dict:
                 "width": width,
                 "height": height,
                 "rotation": page.rotation,
+                "bookmark": page.bookmark,
                 "source": source.name if source else "Blank page",
             }
         )
@@ -58,6 +59,8 @@ def _page_state(engine: Engine) -> dict:
         "current": doc.current,
         "selected": list(doc.selected),
         "pages": pages,
+        "marks": [dict(id=m.id, kind=m.kind, url=m.url, x=m.x, y=m.y, width=m.width,
+                       count=len(m.pages)) for m in doc.marks if doc.current in m.pages],
         "sources": len(doc.sources),
         "watermark": {
             "enabled": watermark.enabled,
@@ -206,6 +209,14 @@ class StudioApp:
             engine.set_compression(str(payload.get("value") or "medium"))
         elif op == "image_scale":
             engine.set_image_scale(int(payload.get("value") or 100))
+        elif op == "bookmark":
+            engine.set_bookmark(payload.get("title"))
+        elif op == "link":
+            engine.add_link(payload.get("url"))
+        elif op == "edit_mark":
+            engine.edit_mark(payload.get("id"), x=payload.get("x"), y=payload.get("y"), width=payload.get("width"))
+        elif op == "remove_mark":
+            engine.remove_mark(payload.get("id"))
         elif op == "signature":
             engine.add_signature(str(payload.get("text") or "Signed"))
         elif op == "qr":

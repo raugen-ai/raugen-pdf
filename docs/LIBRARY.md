@@ -76,3 +76,19 @@ The table lists public imports and selected methods. See the [engine](../raugen_
 | `StudioError` | Raised when a file cannot be opened or written |
 
 [Studio guide](DESKTOP.md) · [Documentation index](README.md)
+
+## Add bookmarks and links
+
+```python
+from raugen_pdf import Engine
+
+doc = Engine()
+doc.insert_blank()
+doc.set_bookmark("Project notes")
+link = doc.add_link("https://example.org/notes")
+doc.edit_mark(link, x=0.5, y=0.2, width=0.3)
+doc.export_pdf("notes.pdf")
+doc.remove_mark(link)
+```
+
+`set_bookmark("")` clears the current title. `add_link` targets the selection and returns the mark ID. Coordinates use fractions of the output page. The clickable region is written to PDF only.

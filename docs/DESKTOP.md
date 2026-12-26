@@ -77,3 +77,13 @@ The local server accepts requests up to 200 MB including upload overhead. Text e
 Start `python3 run.py` from the checkout and leave the terminal open. If the browser does not appear, open [127.0.0.1:8771](http://127.0.0.1:8771/). To avoid a port conflict, start `python3 run.py --no-browser --port 8871` and visit [the alternate address](http://127.0.0.1:8871/). On Windows use `py -3` in place of `python3`.
 
 Tabs connected to one server share its working session. Use separate processes on different ports for independent projects. The server can write temporary copies to disk. Do not rely on closing a tab to remove them. Look in your browser’s download history for exports. Save your work before stopping the server with **Ctrl+C**.
+
+## Add bookmarks and links
+
+Enter a **Page bookmark** in **Organize** and click **Set bookmark**. Click a title to jump to that page or use **Clear** to remove it. Each page has one studio bookmark. The exported outline follows the output page order, including duplicates.
+
+Under **Insert**, enter an HTTP or HTTPS URL and click **Add link**. The badge displays the host. A PDF reader can open the destination from the exported PDF. Review the full address in **Page annotations**.
+
+Select an annotated page to edit a badge, signature, QR code or barcode. X and Y locate its center from the top left, and width is a percentage of the page width. Click **Apply** or **Remove annotation**. Edits affect every page listed for that mark. Undo restores it. These controls manage marks created in the current studio session.
+
+![Add bookmarks and links](ui/annotations.png)

@@ -17,6 +17,10 @@ Assemble a report from PDFs, scans and spreadsheets saved as CSV. Review page or
 
 To change the order in the download, enter `3-1, 2` in **Convert & export → Page range** and choose **Export page range**. This produces pages 3, 2, 1 and 2 from the sample document. The thumbnails and selection stay as they were.
 
+## Add bookmarks and links
+
+Use **Organize** to name a page in the exported PDF outline. In **Insert**, add a clickable web address or adjust a studio annotation by percentage.
+
 ## Run locally
 
 Use [Python 3.11 or later](https://www.python.org/downloads/), Git and a current browser on Windows, macOS or Linux. The included [three-page brief](https://github.com/raugen-ai/raugen-pdf/blob/main/docs/ui/studio-sample.pdf) is a small practice file.

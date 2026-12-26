@@ -29,6 +29,7 @@ class Page:
     width: float
     height: float
     rotation: int = 0
+    bookmark: str = ""
 
 
 @dataclass
@@ -70,6 +71,7 @@ class Mark:
     y: float = 0.86
     width: float = 0.22
     png: bytes = b""
+    url: str = ""
 
 
 @dataclass
@@ -250,7 +252,7 @@ class StudioDocument:
         index = next((i for i, page in enumerate(self.pages) if page.id == self.current), 0)
         self.pages = [page for page in self.pages if page.id not in targets]
         self.marks = [
-            Mark(mark.id, mark.kind, [pid for pid in mark.pages if pid not in targets], mark.x, mark.y, mark.width, mark.png)
+            Mark(mark.id, mark.kind, [pid for pid in mark.pages if pid not in targets], mark.x, mark.y, mark.width, mark.png, mark.url)
             for mark in self.marks
             if any(pid not in targets for pid in mark.pages)
         ]
@@ -267,7 +269,7 @@ class StudioDocument:
         if not targets:
             return
         self.push()
-        clones = [Page(new_id(), page.source, page.index, page.width, page.height, page.rotation) for page in targets]
+        clones = [Page(new_id(), page.source, page.index, page.width, page.height, page.rotation, page.bookmark) for page in targets]
         last = max(self.pages.index(page) for page in targets)
         self.pages[last + 1 : last + 1] = clones
         self.selected = [page.id for page in clones]
