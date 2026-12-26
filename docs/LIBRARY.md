@@ -1,57 +1,48 @@
-# Use raugen-pdf from Python
+# Raugen PDF for Python
 
-Install the package, then import `raugen_pdf`. The distribution name is `raugen-pdf`. The import name uses an underscore because a hyphen is not valid in a Python module name.
-
-```bash
-pip install git+https://github.com/raugen-ai/raugen-pdf.git
-```
-
-From a local checkout:
+Use `raugen_pdf` to run the same engine from a script without opening a browser. Install with Git and Python 3.11 or later in an activated virtual environment.
 
 ```bash
-make setup
+python -m pip install git+https://github.com/raugen-ai/raugen-pdf.git
 ```
 
-Then import the package with `.venv/bin/python`.
+For a checkout, use `python -m pip install -e .` in the repository root instead. Run the examples from a writable directory. Use distinct output names to preserve your originals.
 
-Importing the package does not start the studio.
+## Assemble a brief and export a proof
 
-The local studio and other packages use the same `Engine`. Create one engine, open files into it, edit pages, and export.
+Run this example from the repository root to use the [sample PDF](ui/studio-sample.pdf). Each page has an id. Select by id so an edit affects the intended page even after the page order changes.
 
 ```python
 from raugen_pdf import Engine
 
-pdf = Engine.from_path("report.pdf")
-print(pdf.extract_text())
+pdf = Engine.from_path("docs/ui/studio-sample.pdf")
+cover = pdf.pages[0].id
+pdf.select(cover)
 pdf.rotate(90)
-pdf.export_pdf("rotated.pdf")
+pdf.export_pdf("cover.pdf", selected_only=True)
+pdf.export_pdf("brief.pdf")
 ```
 
-Merge files, then export:
+The first export contains one page. The second contains all three, including the rotated cover. The two exports share one in-memory document.
+
+## Combine files and inspect their text
 
 ```python
 from raugen_pdf import Engine
 
-pdf = Engine()
-pdf.add_path("a.pdf")
-pdf.add_path("b.pdf")
-pdf.export_pdf("merged.pdf")
+packet = Engine()
+for path in ("cover.pdf", "brief.pdf"):
+    packet.add_path(path)
+print(len(packet.pages))
+print(packet.extract_text()[:200])
+packet.export_pdf("packet.pdf")
 ```
 
-The earlier function API still works. `open_document` returns the engine's document, and the module functions take that document.
+This produces four pages. Extracted text follows the source text layer and can differ from visual reading order. For image output, `export_images` also accepts WebP and TIFF. For a password-protected input, catch `NeedPassword` and retry with a known password using `Engine.from_path(path, password=password)`. Handle `StudioError` for invalid inputs. Module-level editing functions accept a `StudioDocument`, available as `pdf.document`.
 
-```python
-from raugen_pdf import extract_text, export_pdf, open_document
+## API reference
 
-doc = open_document("report.pdf")
-print(extract_text(doc))
-doc.rotate(90)
-export_pdf(doc, "rotated.pdf")
-```
-
-Password-protected files raise `NeedPassword`. Other failures raise `StudioError`.
-
-## API
+The table lists public imports and selected methods. See the [engine](../raugen_pdf/engine.py) for implementation details and [tests](../tests) for more examples.
 
 | Name | What it does |
 | --- | --- |
@@ -69,7 +60,7 @@ Password-protected files raise `NeedPassword`. Other failures raise `StudioError
 | `pdf_to_excel(doc, path)` | Write tables, or page text, to an Excel workbook |
 | `pdf_to_pptx(doc, path)` | Write each page as a PowerPoint slide image |
 | `preview_page(doc, page, scale=1.5)` | Render one page to a Pillow image |
-| `compress_pdf(doc, path)` | Write a smaller PDF by rendering each page as an image |
+| `compress_pdf(doc, path)` | Attempt to reduce file size by rendering each page as an image |
 | `protect_pdf(doc, path, password)` | Write a password-protected PDF |
 | `unlock_pdf(path, password, out)` | Write an unlocked copy of a PDF |
 | `split_pages(doc, zip_path)` | Write each page as a PDF inside a zip file |
@@ -82,3 +73,5 @@ Password-protected files raise `NeedPassword`. Other failures raise `StudioError
 | `make_signature(text, color="#111827")` | Return a signature image as PNG bytes |
 | `NeedPassword` | Raised when a PDF needs a password |
 | `StudioError` | Raised when a file cannot be opened or written |
+
+[Studio guide](DESKTOP.md) · [Documentation index](README.md)

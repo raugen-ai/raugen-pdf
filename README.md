@@ -1,12 +1,35 @@
-# raugen-pdf
+# Raugen PDF
 
-raugen-pdf is a local PDF editor for Windows, macOS, and Linux. Open PDFs, images, text, and CSV files, arrange pages, add marks, protect files, and export PDF, images, text, or Office documents. The studio opens in your browser and keeps files on this device. The same package can also be imported from another Python program.
+Assemble a report from PDFs, scans and spreadsheets saved as CSV. Review page order in the thumbnail strip, add a watermark or page numbers, then download the full document or just the pages a reviewer needs.
 
-The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-editing-studio) on raugen.com.
+[Studio guide](docs/DESKTOP.md) · [Python API](docs/LIBRARY.md) · [Screenshots](docs/ui/README.md) · [Build a desktop package](packaging/README.md)
 
-![raugen-pdf with a three-page sample document, page thumbnails, and the Page inspector](docs/ui/studio.png)
+![The first page of the brief fitted between page thumbnails and page properties](docs/ui/studio.png)
 
-## Download
+## Send only the cover and closing page
+
+1. Choose **Open** and load a document with at least three pages.
+2. In **Pages**, click the first thumbnail. Hold **Ctrl** on Windows or Linux, or **⌘** on macOS, and click the last thumbnail.
+3. Check the bottom status bar for **2 selected**. If needed, use **Organize → Rotate right** to turn both pages.
+4. Choose **Convert & export → Selected PDF** in the right panel. Open the download and confirm it contains two pages. The full document stays open.
+
+## Run locally
+
+Use [Python 3.11 or later](https://www.python.org/downloads/), Git and a current browser on Windows, macOS or Linux. The included [three-page brief](https://github.com/raugen-ai/raugen-pdf/blob/main/docs/ui/studio-sample.pdf) is a small practice file.
+
+```bash
+git clone https://github.com/raugen-ai/raugen-pdf.git
+cd raugen-pdf
+python3 run.py
+```
+
+On Windows, use `py -3 run.py` for the last command or double-click `run.bat`. On macOS you can also open `run.command`.
+
+The launcher creates `.venv` and installs missing dependencies on first use. Allow network access for setup. It opens [127.0.0.1:8771](http://127.0.0.1:8771/) and serves the bundled interface from your computer. Keep the terminal open while you work. Export your files before stopping the server with **Ctrl+C**.
+
+## Desktop downloads
+
+These packages include Python. The macOS builds require macOS 15 or later. Published builds can lag behind the workspace shown here. Run from source for the interface in this guide.
 
 | System | Package | How to open |
 | --- | --- | --- |
@@ -15,120 +38,51 @@ The online PDF studio is [PDF Editing Studio](https://raugen.com/ai-studio/pdf-e
 | Apple Silicon Mac | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 | Intel Mac | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
 
-The published packages are the current desktop downloads. They include Python and open without a separate install. The Mac packages require macOS 15 or newer. Files stay on this device. Running from source opens the local studio in your browser.
+For Linux, run `chmod +x raugen-pdf-linux` and then `./raugen-pdf-linux` in the download directory.
 
-On Linux:
+## Files and formats
 
-```bash
-chmod +x raugen-pdf-linux
-./raugen-pdf-linux
-```
-
-## Features
-
-- Open PDFs, images, text, and CSV files
-- Merge several files into one document
-- Reorder, rotate, duplicate, insert, and delete pages
-- Watermark pages and add page numbers
-- Place a signature, QR code, or barcode
-- Set page size, orientation, fit, and margin
-- Compare two PDFs in the viewer
-- Compress, split, repair, crop, redact, protect, and unlock
-- Export PDF, PNG, JPG, WEBP, TIFF, GIF, text, Word, Excel, or PowerPoint
-- Search the extracted text of the open document
-
-See the [user guide](docs/DESKTOP.md) for the workspace and step-by-step tasks.
-
-![Watermark and page-number controls on the Add tab](docs/ui/add.png)
-
-## Supported files
-
-| Kind | Formats |
+| Task | Formats |
 | --- | --- |
-| Open | `.pdf` `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` `.txt` `.csv` |
-| Export | `.pdf` `.png` `.jpg` `.webp` `.tiff` `.gif` `.txt` `.docx` `.xlsx` `.pptx` |
+| Open or insert | PDF, PNG, JPEG, WebP, GIF, BMP, TIFF, TXT, CSV |
+| Deliver pages | Full PDF, selected PDF, one PDF per page in a ZIP |
+| Render | PNG, JPG, animated GIF |
+| Extract or present | TXT, Word (DOCX), Excel (XLSX), PowerPoint (PPTX) |
 
-Text and CSV files convert to PDF in the editor. **Compress PDF** writes a smaller PDF by rendering each page as an image.
+The local server accepts requests up to 200 MB including upload overhead. Text extraction needs a text layer. A scanned page can be rotated or exported as an image, but Find does not run OCR.
 
-## Requirements
+## Use the Python library
 
-- Windows, macOS, or Linux
-- Python 3.11 or later, when running from source or using the library
-- A browser, when running the studio from source
-- No separate Python install for the published desktop packages
-
-## Start the studio
-
-Install [Python 3.11 or later](https://www.python.org/downloads/), then clone the repository and start the studio. The first start creates a local environment, installs the package, and opens [http://127.0.0.1:8771/](http://127.0.0.1:8771/). Later starts reuse that environment.
-
-Windows: double-click `run.bat`, or:
-
-```powershell
-git clone https://github.com/raugen-ai/raugen-pdf.git
-cd raugen-pdf
-py -3 run.py
-```
-
-macOS: double-click `run.command`, or:
-
-```bash
-git clone https://github.com/raugen-ai/raugen-pdf.git
-cd raugen-pdf
-python3 run.py
-```
-
-Linux:
-
-```bash
-git clone https://github.com/raugen-ai/raugen-pdf.git
-cd raugen-pdf
-make run
-```
-
-Use `--no-browser` on a headless host, or `--port 8871` for another port. `make test` runs the test suite. `make package` builds the desktop package for the current system.
-
-Without cloning the repository:
-
-```bash
-pip install git+https://github.com/raugen-ai/raugen-pdf.git
-python -m raugen_pdf
-```
-
-On Windows, use `py -3 -m pip install git+https://github.com/raugen-ai/raugen-pdf.git` and `py -3 -m raugen_pdf`.
-
-## Use from Python
-
-Install the package in the environment that will import it:
-
-```bash
-pip install git+https://github.com/raugen-ai/raugen-pdf.git
-```
-
-The import name is `raugen_pdf`. Importing the library does not start the studio.
+Rotate the first page of `brief.pdf` and write the entire document to a new file. Explicitly selecting one page keeps the rest in their original orientation.
 
 ```python
 from raugen_pdf import Engine
 
-pdf = Engine.from_path("report.pdf")
-print(pdf.extract_text())
+pdf = Engine.from_path("brief.pdf")
+pdf.select(pdf.pages[0].id)
 pdf.rotate(90)
-pdf.export_pdf("rotated.pdf")
+pdf.export_pdf("edited.pdf")
 ```
 
-The [library guide](docs/LIBRARY.md) lists the engine and every public function, including merge, export, compress, protect, and redact.
+See the [library guide](docs/LIBRARY.md) for installation, additional examples and the API reference.
 
-## Build a desktop package
+## Develop and test
 
-The [packaging guide](packaging/README.md) builds `raugen-pdf.exe`, `raugen-pdf-linux`, and the two Mac disk images. Each package includes the editor and Python.
+From the repository root, run `make test` on macOS or Linux. With an activated Python environment on any platform, use the following commands.
 
-## Documentation
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q
+```
 
-- [Documentation index](docs/README.md) — all raugen-pdf documents
-- [User guide](docs/DESKTOP.md) — workspace, editing, conversion, and shortcuts
-- [Python library](docs/LIBRARY.md) — install, examples, and the public API
-- [Screenshots](docs/ui/README.md) — sample views of the editor
-- [Packaging](packaging/README.md) — build the Windows, macOS, and Linux packages
+The [React interface](studio/app) runs on Next.js. To work on it, install Node.js 22.13 or later and use npm from the repository root.
 
-## License
+```bash
+npm ci --prefix studio
+npm run typecheck --prefix studio
+npm run build --prefix studio
+```
 
-Apache-2.0. See [LICENSE](LICENSE).
+For live editing, keep `python3 run.py --no-browser` running and start `npm run dev --prefix studio` in a second terminal. The [development server](http://127.0.0.1:3011/) forwards API calls to port 8771. The production build replaces [raugen_pdf/web](raugen_pdf/web) with the static interface. Test that build through `run.py` and commit the generated assets with the source changes.
+
+[All documentation](docs/README.md) · [Apache 2.0 license](LICENSE) · Online studio · [PDF Editing Studio](https://raugen.com/ai-studio/pdf-editing-studio)
