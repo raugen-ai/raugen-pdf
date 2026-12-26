@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import difflib
 import io
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -327,8 +328,33 @@ def _hex_rgb(value: str) -> tuple[float, float, float]:
     return tuple(int(color[i : i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
 
 
-def export_pdf(doc: StudioDocument, path: str, selected_only: bool = False) -> None:
-    pages = doc.targets() if selected_only else list(doc.pages)
+def _range_pages(doc: StudioDocument, spec: str) -> list[Page]:
+    """Resolve one-based numbers and inclusive spans in the requested order."""
+    if not isinstance(spec, str) or len(spec) > 2048:
+        raise StudioError("Use a page list of up to 2,048 characters.")
+    pages = []
+    for token in spec.split(","):
+        match = re.fullmatch(r"\s*([0-9]{1,9})(?:\s*-\s*([0-9]{1,9}))?\s*", token)
+        if not match:
+            raise StudioError("Enter pages separated by commas, such as 1, 3-5, 2.")
+        first = int(match[1])
+        last = int(match[2] or match[1])
+        if not (1 <= first <= len(doc.pages) and 1 <= last <= len(doc.pages)):
+            raise StudioError(f"Choose page numbers from 1 to {len(doc.pages)}.")
+        if len(pages) + abs(last - first) + 1 > 10_000:
+            raise StudioError("A custom range can contain up to 10,000 output pages.")
+        step = 1 if last >= first else -1
+        pages.extend(doc.pages[n - 1] for n in range(first, last + step, step))
+    return pages
+
+
+def export_pdf(doc: StudioDocument, path: str, selected_only: bool = False, *, page_range: str | None = None) -> None:
+    if page_range is not None and selected_only:
+        raise StudioError("Choose either a page range or the current selection.")
+    if page_range is not None:
+        pages = _range_pages(doc, page_range)
+    else:
+        pages = doc.targets() if selected_only else list(doc.pages)
     if not pages:
         raise StudioError("Open a file first.")
     writer = PdfWriter()
@@ -836,8 +862,8 @@ class Engine:
     def extract_text(self) -> str:
         return extract_text(self.document)
 
-    def export_pdf(self, path: str, selected_only: bool = False) -> None:
-        export_pdf(self.document, path, selected_only)
+    def export_pdf(self, path: str, selected_only: bool = False, *, page_range: str | None = None) -> None:
+        export_pdf(self.document, path, selected_only, page_range=page_range)
 
     def export_images(self, folder: str, fmt: str = "png", selected_only: bool = False) -> list[str]:
         return export_images(self.document, folder, fmt, selected_only)

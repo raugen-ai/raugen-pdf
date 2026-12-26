@@ -245,11 +245,12 @@ class StudioApp:
         image.save(buffer, format="PNG")
         return buffer.getvalue()
 
-    def export_file(self, kind: str, selected_only: bool = False) -> tuple[Path, str]:
+    def export_file(self, kind: str, selected_only: bool = False, page_range: str | None = None) -> tuple[Path, str]:
         name = self.engine.file_name or "document"
         if kind == "pdf":
-            path = self.folder / f"{name}.pdf"
-            self.engine.export_pdf(str(path), selected_only)
+            suffix = "-pages" if page_range is not None else ""
+            path = self.folder / f"{name}{suffix}.pdf"
+            self.engine.export_pdf(str(path), selected_only, page_range=page_range)
             return path, "application/pdf"
         if kind in {"png", "jpg", "jpeg", "webp", "tiff"}:
             folder = self.folder / f"{name}-images"
@@ -344,7 +345,7 @@ def make_handler(app: StudioApp, port: int, web: Path):
                 return self._error(404, "Not found")
             parsed = urlparse(self.path)
             path = unquote(parsed.path)
-            query = parse_qs(parsed.query)
+            query = parse_qs(parsed.query, keep_blank_values=True)
             try:
                 if path == "/api/app":
                     return self._send(200, _json({"product": PRODUCT, "port": port}), "application/json; charset=utf-8")
@@ -371,7 +372,7 @@ def make_handler(app: StudioApp, port: int, web: Path):
                     kind = (query.get("kind") or ["pdf"])[0]
                     selected = (query.get("selected") or ["0"])[0] == "1"
                     with app.lock:
-                        file_path, mime = app.export_file(kind, selected)
+                        file_path, mime = app.export_file(kind, selected, query.get("pages", [None])[0])
                         body = file_path.read_bytes()
                     return self._send(200, body, mime, file_path.name)
                 return self._static(path)

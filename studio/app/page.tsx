@@ -105,6 +105,7 @@ export default function Page() {
   const [status, setStatus] = useState("Open a PDF, image, text, or CSV file.");
   const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [pageRange, setPageRange] = useState("");
   const [query, setQuery] = useState("");
   const [compare, setCompare] = useState(false);
   const [tick, setTick] = useState(0);
@@ -174,12 +175,15 @@ export default function Page() {
     setCompare(false);
     setZoom(null);
     setText("");
+    setPageRange("");
     setStatus("Document opened.");
   }, []);
 
-  const download = useCallback(async (kind: string, selected = false) => {
+  const download = useCallback(async (kind: string, selected = false, pages?: string) => {
     setError("");
-    const response = await fetch(`/api/export?kind=${kind}&selected=${selected ? "1" : "0"}`);
+    const params = new URLSearchParams({ kind, selected: selected ? "1" : "0" });
+    if (pages !== undefined) params.set("pages", pages);
+    const response = await fetch("/api/export?" + params);
     if (!response.ok) {
       setError(await readError(response));
       return;
@@ -766,6 +770,26 @@ export default function Page() {
             )}
             {tab === "export" && (
               <>
+                <h2>Custom PDF</h2>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (current && pageRange.trim()) void download("pdf", false, pageRange);
+                  }}
+                >
+                  <label className="field">
+                    <span>Page range · {state.pages.length} pages</span>
+                    <input
+                      value={pageRange}
+                      onChange={(event) => setPageRange(event.target.value)}
+                      maxLength={2048}
+                      placeholder="1, 3-5, 2"
+                    />
+                  </label>
+                  <div className="row">
+                    <button disabled={!current || !pageRange.trim()}>Export page range</button>
+                  </div>
+                </form>
                 <h2>Export</h2>
                 <div className="row">
                   <button onClick={() => download("pdf")}>PDF</button>

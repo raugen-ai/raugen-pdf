@@ -15,6 +15,8 @@ Assemble a report from PDFs, scans and spreadsheets saved as CSV. Review page or
 3. Check the bottom status bar for **2 selected**. If needed, use **Organize → Rotate right** to turn both pages.
 4. Choose **Convert & export → Selected PDF** in the right panel. Open the download and confirm it contains two pages. The full document stays open.
 
+To change the order in the download, enter `3-1, 2` in **Convert & export → Page range** and choose **Export page range**. This produces pages 3, 2, 1 and 2 from the sample document. The thumbnails and selection stay as they were.
+
 ## Run locally
 
 Use [Python 3.11 or later](https://www.python.org/downloads/), Git and a current browser on Windows, macOS or Linux. The included [three-page brief](https://github.com/raugen-ai/raugen-pdf/blob/main/docs/ui/studio-sample.pdf) is a small practice file.

@@ -37,6 +37,12 @@ Under **Insert**, enter watermark text and check **Enabled**. Page numbers have 
 - **Redact** searches PDF text across the document and covers matches on rendered pages. Image-only text and unusual encodings can escape detection. Inspect every exported page before sharing sensitive material.
 - Use **Protect PDF** to download a password-protected copy. **Unlock PDF** requires the existing password.
 
+## Export a custom page order
+
+Under **Convert & export**, type a comma-separated list in **Page range** and press Enter or click **Export page range**. Page numbers start at 1 and follow the current thumbnail order. Use `1, 3-5` to skip page 2 or `3-1, 2` to reverse a section and repeat a page. The studio checks the list before writing a new PDF. The current document stays intact.
+
+Use up to 2,048 characters and 10,000 output pages per custom range. The other export buttons use their own selection rules.
+
 ## Pick an export
 
 The header offers quick PDF, Word and PNG downloads. **Convert & export** adds the remaining formats. **Split pages** creates a ZIP. **Compress** renders pages as images, which can remove selectable text and may increase the size of a text-heavy file.

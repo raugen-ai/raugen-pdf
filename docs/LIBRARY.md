@@ -21,9 +21,10 @@ pdf.select(cover)
 pdf.rotate(90)
 pdf.export_pdf("cover.pdf", selected_only=True)
 pdf.export_pdf("brief.pdf")
+pdf.export_pdf("review.pdf", page_range="3-1, 2")
 ```
 
-The first export contains one page. The second contains all three, including the rotated cover. The two exports share one in-memory document.
+The first export contains one page. The second contains all three, including the rotated cover. The third uses one-based, inclusive ranges and preserves repeated pages. Passing both `page_range` and `selected_only=True` raises `StudioError`.
 
 ## Combine files and inspect their text
 
@@ -52,7 +53,7 @@ The table lists public imports and selected methods. See the [engine](../raugen_
 | `StudioDocument` | In-memory document. Call `rotate(degrees)` to turn the selected pages |
 | `add_path(doc, path, password=None, at=None)` | Add a file to an existing document |
 | `extract_text(doc)` | Return the extracted text of every page |
-| `export_pdf(doc, path, selected_only=False)` | Write the document as a PDF |
+| `export_pdf(doc, path, selected_only=False, *, page_range=None)` | Write the document as a PDF |
 | `export_text(doc, path)` | Write the extracted text |
 | `export_word(doc, path)` | Write a Word document from the extracted text |
 | `export_images(doc, folder, fmt="png", selected_only=False)` | Write page images and return the file paths |
