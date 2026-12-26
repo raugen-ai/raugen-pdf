@@ -27,19 +27,6 @@ On Windows, use `py -3 run.py` for the last command or double-click `run.bat`. O
 
 The launcher creates `.venv` and installs missing dependencies on first use. Allow network access for setup. It opens [127.0.0.1:8771](http://127.0.0.1:8771/) and serves the bundled interface from your computer. Keep the terminal open while you work. Export your files before stopping the server with **Ctrl+C**.
 
-## Desktop downloads
-
-These packages include Python. The macOS builds require macOS 15 or later. Published builds can lag behind the workspace shown here. Run from source for the interface in this guide.
-
-| System | Package | How to open |
-| --- | --- | --- |
-| Windows | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) | Open the downloaded file |
-| Linux | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) | Make the file executable, then open it |
-| Apple Silicon Mac | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
-| Intel Mac | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) | Open the disk image and drag **raugen-pdf** to Applications |
-
-For Linux, run `chmod +x raugen-pdf-linux` and then `./raugen-pdf-linux` in the download directory.
-
 ## Files and formats
 
 | Task | Formats |

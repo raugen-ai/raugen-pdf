@@ -27,12 +27,12 @@ Open `python3 run.py` and check that the new toolbar and status bar appear. The 
 
 `make package` installs the packaging extra before invoking [build.py](build.py). Collect the finished artifacts from `dist/release/`. The two Mac images require macOS 15 or later. Each includes `raugen-pdf.app` and a shortcut to Applications.
 
-| System | Package | Download |
-| --- | --- | --- |
-| Windows | `raugen-pdf.exe` | [raugen-pdf.exe](https://images.raugen.com/raugen-open-source/raugen-pdf.exe) |
-| Linux | `raugen-pdf-linux` | [raugen-pdf-linux](https://images.raugen.com/raugen-open-source/raugen-pdf-linux) |
-| Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` | [raugen-pdf-macos-arm64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-arm64.dmg) |
-| Intel Mac | `raugen-pdf-macos-x86_64.dmg` | [raugen-pdf-macos-x86_64.dmg](https://images.raugen.com/raugen-open-source/raugen-pdf-macos-x86_64.dmg) |
+| System | Package |
+| --- | --- |
+| Windows | `raugen-pdf.exe` |
+| Linux | `raugen-pdf-linux` |
+| Apple Silicon Mac | `raugen-pdf-macos-arm64.dmg` |
+| Intel Mac | `raugen-pdf-macos-x86_64.dmg` |
 
 ## Verify a release
 
@@ -43,4 +43,4 @@ Open `python3 run.py` and check that the new toolbar and status bar appear. The 
 
 ## Publish
 
-For a release, use the download destinations in the table above. Check the uploaded files before updating the links in the [project README](../README.md).
+After testing each package, upload it under its filename in the release directory at `https://images.raugen.com/raugen-open-source/`. Verify the uploaded builds before restoring the download table in the [project README](../README.md).
