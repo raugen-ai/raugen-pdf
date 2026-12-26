@@ -17,6 +17,8 @@ The workspace has five areas:
 | Viewer | The current page, or a comparison of two PDFs |
 | Inspector | Page, Add, Document, Export, and Chat tabs |
 
+The studio opens in dark mode. Use **Light** or **Dark** in the header to switch, and the choice stays on this device.
+
 The status bar shows the current page, the number of selected pages, and the number of source files.
 
 ## Open a document

@@ -1,4 +1,22 @@
 :root {
+  color-scheme: dark;
+  --bg: #101218;
+  --panel: #181b24;
+  --line: #2c3140;
+  --text: #e8eaf2;
+  --muted: #9aa3b5;
+  --accent: #7b93ff;
+  --accent-soft: #243056;
+  --danger: #ff7b7b;
+  --button: #222633;
+  --input: #12151d;
+  --thumb: #1c2030;
+  --drop-border: #3a4154;
+  --active-line: #4d63c7;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+:root[data-theme="light"] {
   color-scheme: light;
   --bg: #f6f7fb;
   --panel: #ffffff;
@@ -8,12 +26,16 @@
   --accent: #3b5bdb;
   --accent-soft: #edf1ff;
   --danger: #c92a2a;
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  --button: #ffffff;
+  --input: #ffffff;
+  --thumb: #fafbff;
+  --drop-border: #c5cbe0;
+  --active-line: #c5d0ff;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
-button, input, select, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 
 .app { min-height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; }
@@ -25,17 +47,22 @@ button { cursor: pointer; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 18px; border-bottom: 1px solid var(--line);
 }
+.header-end { display: flex; align-items: center; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .mark {
   width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: white;
   display: grid; place-items: center; font-size: 13px;
 }
 .local { color: var(--muted); font-size: 13px; }
+.theme-toggle {
+  border: 1px solid var(--line); background: var(--button); border-radius: 8px;
+  padding: 6px 10px; color: var(--text);
+}
 .toolbar {
   display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--line);
 }
 .toolbar button, .side button, .inspector button, .drop button {
-  border: 1px solid var(--line); background: white; border-radius: 8px; padding: 6px 10px; color: var(--text);
+  border: 1px solid var(--line); background: var(--button); border-radius: 8px; padding: 6px 10px; color: var(--text);
 }
 .toolbar button.primary, .inspector button.primary, .drop button.primary {
   background: var(--accent); border-color: var(--accent); color: white;
@@ -48,7 +75,7 @@ button { cursor: pointer; }
 .side h2, .inspector h2 { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .thumb {
   width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px;
-  background: #fafbff; text-align: left;
+  background: var(--thumb); text-align: left;
 }
 .thumb.selected { border-color: var(--accent); background: var(--accent-soft); }
 .thumb img { width: 100%; display: block; background: white; border-radius: 6px; }
@@ -56,17 +83,17 @@ button { cursor: pointer; }
 .viewer {
   min-height: 0; overflow: auto; display: grid; place-items: start center; padding: 24px;
 }
-.viewer img { max-width: 100%; background: white; box-shadow: 0 10px 30px rgba(28, 35, 51, 0.08); }
+.viewer img { max-width: 100%; background: white; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
 .drop {
-  margin: auto; max-width: 420px; text-align: center; background: white; border: 1px dashed #c5cbe0;
+  margin: auto; max-width: 420px; text-align: center; background: var(--panel); border: 1px dashed var(--drop-border);
   border-radius: 16px; padding: 36px 24px;
 }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.tabs button.active { background: var(--accent-soft); border-color: #c5d0ff; color: var(--accent); }
+.tabs button.active { background: var(--accent-soft); border-color: var(--active-line); color: var(--accent); }
 .field { display: grid; gap: 4px; margin-bottom: 10px; font-size: 13px; }
-.field input, .field select, .field textarea {
-  border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: white;
+.field input, .field select, .field textarea, .inspector textarea {
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: var(--input); color: var(--text);
 }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .status {

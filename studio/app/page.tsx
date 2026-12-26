@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ThemeToggle } from "./theme";
 
 type Page = {
   id: string;
@@ -190,7 +191,10 @@ export default function Page() {
     <div className="app">
       <header className="header">
         <div className="brand"><span className="mark">PDF</span> raugen-pdf</div>
-        <div className="local">Local · this device</div>
+        <div className="header-end">
+          <ThemeToggle />
+          <div className="local">Local · this device</div>
+        </div>
       </header>
       <div className="toolbar">
         <button className="primary" onClick={() => openRef.current?.click()}>Open</button>
