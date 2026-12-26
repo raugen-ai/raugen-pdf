@@ -1,5 +1,7 @@
 # Raugen PDF
 
+**Assemble, annotate, and export PDF documents on your computer.**
+
 Assemble a report from PDFs, scans and spreadsheets saved as CSV. Review page order in the thumbnail strip, add a watermark or page numbers, then download the full document or just the pages a reviewer needs.
 
 [Studio guide](docs/DESKTOP.md) · [Python API](docs/LIBRARY.md) · [Screenshots](docs/ui/README.md) · [Build a desktop package](packaging/README.md)
